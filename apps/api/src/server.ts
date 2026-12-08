@@ -1,0 +1,61 @@
+import Fastify from 'fastify';
+import pg from 'pg';
+import { Redis } from 'ioredis';
+import { config } from './config.js';
+
+const app = Fastify({
+  logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
+  requestIdHeader: 'x-request-id',    // รับ request_id จาก nginx เพื่อตามรอยข้าม service
+  trustProxy: true,
+});
+
+const db = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+db.on('error', (err) => app.log.error({ err }, 'postgres pool error'));
+
+const redis = new Redis(config.redisUrl, {
+  maxRetriesPerRequest: 1,
+  enableOfflineQueue: false, // Redis ล่ม -> ล้มเหลวทันที ไม่ค้างรอ
+});
+redis.on('error', (err) => app.log.warn({ err: err.message }, 'redis error'));
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)),
+  ]);
+}
+
+// liveness: "โปรเซสยังมีชีวิต" (ไม่แตะ DB)
+app.get('/healthz', async () => ({ status: 'ok', instance: config.instanceName }));
+
+// readiness: "พร้อมรับงานจริงไหม" -> DB หรือ Redis ล่มต้องตอบ 503 (โจทย์บังคับ)
+app.get('/readyz', async (_req, reply) => {
+  const checks = { postgres: false, redis: false };
+  try {
+    await withTimeout(db.query('SELECT 1'), 1000);
+    checks.postgres = true;
+  } catch { /* ปล่อยเป็น false */ }
+  try {
+    await withTimeout(redis.ping(), 1000);
+    checks.redis = true;
+  } catch { /* ปล่อยเป็น false */ }
+
+  const ok = checks.postgres && checks.redis;
+  return reply.code(ok ? 200 : 503).send({
+    status: ok ? 'ready' : 'not_ready',
+    instance: config.instanceName,
+    checks,
+  });
+});
+
+async function shutdown(signal: string) {
+  app.log.info({ signal }, 'shutting down');
+  await app.close();
+  await db.end();
+  redis.disconnect();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));
+
+await app.listen({ host: '0.0.0.0', port: config.port });
