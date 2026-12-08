@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import pg from 'pg';
 import { Redis } from 'ioredis';
 import { config } from './config.js';
+import { runMigrations } from './db/migrate.js';
 
 const app = Fastify({
   logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
@@ -57,5 +58,8 @@ async function shutdown(signal: string) {
 }
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
+
+// สร้าง/อัปเดตตารางให้เรียบร้อยก่อนเริ่มรับคำขอ (ถ้าพัง โปรแกรมจะหยุดและ Docker เปิดใหม่ให้)
+await runMigrations(db, app.log);
 
 await app.listen({ host: '0.0.0.0', port: config.port });
