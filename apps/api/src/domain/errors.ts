@@ -4,7 +4,9 @@ export type DomainErrorCode =
   | 'EMPTY_CART'
   | 'INVALID_QUANTITY'
   | 'INVALID_AMOUNT'
-  | 'VOUCHER_MIN_SPEND_NOT_MET';
+  | 'VOUCHER_MIN_SPEND_NOT_MET'
+  | 'INVALID_TRANSITION'
+  | 'REASON_REQUIRED';
 
 export class DomainError extends Error {
   constructor(
