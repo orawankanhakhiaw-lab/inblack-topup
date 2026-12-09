@@ -3,6 +3,7 @@ import pg from 'pg';
 import { Redis } from 'ioredis';
 import { config } from './config.js';
 import { runMigrations } from './db/migrate.js';
+import { runSeed } from './db/seed.js';
 
 const app = Fastify({
   logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
@@ -61,5 +62,6 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 
 // สร้าง/อัปเดตตารางให้เรียบร้อยก่อนเริ่มรับคำขอ (ถ้าพัง โปรแกรมจะหยุดและ Docker เปิดใหม่ให้)
 await runMigrations(db, app.log);
+await runSeed(db, app.log); // ใส่สินค้า/โค้ดส่วนลดตั้งต้น (ถ้ามีอยู่แล้วจะไม่แตะ)
 
 await app.listen({ host: '0.0.0.0', port: config.port });

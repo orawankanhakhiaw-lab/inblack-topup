@@ -15,5 +15,6 @@ COPY package.json package-lock*.json ./
 RUN npm install --omit=dev
 COPY --from=build /app/dist ./dist
 COPY migrations ./migrations
+COPY seed ./seed
 USER node
 CMD ["node", "dist/server.js"]
