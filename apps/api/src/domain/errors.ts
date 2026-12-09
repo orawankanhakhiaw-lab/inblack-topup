@@ -6,7 +6,12 @@ export type DomainErrorCode =
   | 'INVALID_AMOUNT'
   | 'VOUCHER_MIN_SPEND_NOT_MET'
   | 'INVALID_TRANSITION'
-  | 'REASON_REQUIRED';
+  | 'REASON_REQUIRED'
+  | 'PRODUCT_NOT_FOUND'
+  | 'VOUCHER_NOT_FOUND'
+  | 'VOUCHER_EXHAUSTED'
+  | 'PER_ORDER_LIMIT'
+  | 'DUPLICATE_ITEM';
 
 export class DomainError extends Error {
   constructor(

@@ -6,11 +6,14 @@ import { runMigrations } from './db/migrate.js';
 import { runSeed } from './db/seed.js';
 import { registerErrorHandling } from './http/problem.js';
 import { registerProductRoutes } from './routes/products.js';
+import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
   logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
   requestIdHeader: 'x-request-id',    // รับ request_id จาก nginx เพื่อตามรอยข้าม service
   trustProxy: true,
+  // ตรวจข้อมูลเข้าแบบเข้มงวด: ไม่แปลงชนิดให้เอง ("2" ไม่ถูกแปลงเป็น 2) และไม่ลบฟิลด์เกินเงียบ ๆ
+  ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
 });
 
 const db = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
@@ -54,6 +57,7 @@ app.get('/readyz', async (_req, reply) => {
 
 registerErrorHandling(app);
 registerProductRoutes(app, db);
+registerQuoteRoute(app, db);
 
 async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');

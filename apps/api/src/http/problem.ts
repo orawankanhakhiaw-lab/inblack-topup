@@ -27,6 +27,11 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
   VOUCHER_MIN_SPEND_NOT_MET: 422,
   INVALID_TRANSITION: 409,
   REASON_REQUIRED: 422,
+  PRODUCT_NOT_FOUND: 422,
+  VOUCHER_NOT_FOUND: 422,
+  VOUCHER_EXHAUSTED: 409, // เรื่องที่ขึ้นกับ "สถานะตอนนี้" ของระบบ ใช้ 409
+  PER_ORDER_LIMIT: 422,
+  DUPLICATE_ITEM: 422,
 };
 
 const TITLES: Record<number, string> = {
