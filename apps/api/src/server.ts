@@ -4,6 +4,8 @@ import { Redis } from 'ioredis';
 import { config } from './config.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeed } from './db/seed.js';
+import { registerErrorHandling } from './http/problem.js';
+import { registerProductRoutes } from './routes/products.js';
 
 const app = Fastify({
   logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
@@ -49,6 +51,9 @@ app.get('/readyz', async (_req, reply) => {
     checks,
   });
 });
+
+registerErrorHandling(app);
+registerProductRoutes(app, db);
 
 async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');
