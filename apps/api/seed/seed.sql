@@ -17,3 +17,12 @@ INSERT INTO vouchers (code, kind, percent, cap_satang, amount_satang, min_subtot
   ('SAVE10', 'percent', 10,   5000, NULL, 20000, 10,   1),
   ('FLAT20', 'fixed',   NULL, NULL, 2000, 10000, NULL, NULL)
 ON CONFLICT (code) DO NOTHING;
+
+-- ผู้ใช้ admin สำหรับทดสอบ (โจทย์ข้อ 4) : รหัสผ่านเหล่านี้เป็น "รหัสทดสอบ" เท่านั้น ไม่ใช่ secret จริง
+-- เก็บเป็นค่าย่อ bcrypt: crypt(รหัสผ่าน, gen_salt('bf', 10)) ; ตรวจรหัสด้วย password_hash = crypt(ที่กรอก, password_hash)
+INSERT INTO admin_users (email, password_hash, role) VALUES
+  ('viewer@example.com',     crypt('Viewer#2026-test',  gen_salt('bf', 10)), 'viewer'),
+  ('support@example.com',    crypt('Support#2026-test', gen_salt('bf', 10)), 'support'),
+  ('finance@example.com',    crypt('Finance#2026-test', gen_salt('bf', 10)), 'finance'),
+  ('superadmin@example.com', crypt('Super#2026-test',   gen_salt('bf', 10)), 'superadmin')
+ON CONFLICT (email) DO NOTHING;
