@@ -18,3 +18,11 @@
 - กรณีที่ตรวจพบจากการทดสอบ P0.3 บน Windows: fail mode ได้ COMPLETED แทน REFUNDED
   เพราะตัวแปร environment ถูกตั้งหลัง recreate mock-game; ยืนยันด้วย printenv
   และตั้งตัวแปรก่อน recreate แล้วทดสอบทั้ง fail/success-timeout ใหม่จนผ่าน
+
+### 2026-12-10 การใช้ AI ใน P0.5
+- เครื่องมือ: ChatGPT ช่วยสร้างโครง Next.js App Router, Dockerfile standalone,
+  เพิ่ม Mailpit และ Nginx routing, จัดทำ smoke test และคู่มือ clean-volume test
+  แยก project/port โดยไม่ลบข้อมูลเดิม
+- ตรวจด้วย API unit tests/typecheck/build, Web production build และฐานข้อมูล PG16 ใหม่
+- ข้อจำกัด: ยังไม่ได้รัน Docker/Nginx/Mailpit จริงในสภาพแวดล้อม AI
+  จึงต้องให้ผู้พัฒนาทดสอบบน Windows ก่อนยืนยัน P0.5
