@@ -50,13 +50,13 @@ export function buildQuote(input: QuoteInput): Quote {
   for (const item of input.items) {
     // order_items มี UNIQUE (order_id, product_id) จึงห้ามมี sku เดียวกันสองบรรทัด
     if (seen.has(item.sku)) {
-      throw new DomainError('DUPLICATE_ITEM', `sku ${item.sku} appears more than once`);
+      throw new DomainError('DUPLICATE_ITEM', 'duplicate sku');
     }
     seen.add(item.sku);
 
     const product = input.catalog.get(item.sku);
     if (!product) {
-      throw new DomainError('PRODUCT_NOT_FOUND', `unknown sku ${item.sku}`);
+      throw new DomainError('PRODUCT_NOT_FOUND', 'unknown sku');
     }
     if (product.perOrderLimit !== null && item.quantity > product.perOrderLimit) {
       throw new DomainError(

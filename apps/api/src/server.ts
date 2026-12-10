@@ -12,11 +12,14 @@ import { registerAdminRoutes } from './routes/admin.js';
 import { registerTrackingRoutes } from './routes/tracking.js';
 import { registerOrderEventRoutes } from './routes/order-events.js';
 import { OrderEventHub } from './realtime/notifications.js';
+import { registerSecurity, serializeError, requestId } from './http/security.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
-  logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
-  requestIdHeader: 'x-request-id',    // รับ request_id จาก nginx เพื่อตามรอยข้าม service
+  logger: { level: config.logLevel, serializers: { err: serializeError } },
+  disableRequestLogging: true,
+  requestIdHeader: false,
+  genReqId: requestId,
   trustProxy: (_address, hop) => hop === 0, // one trusted Docker Nginx hop; API ports are not published
   // ตรวจข้อมูลเข้าแบบเข้มงวด: ไม่แปลงชนิดให้เอง ("2" ไม่ถูกแปลงเป็น 2) และไม่ลบฟิลด์เกินเงียบ ๆ
   ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
@@ -30,7 +33,9 @@ const redis = new Redis(config.redisUrl, {
   commandTimeout: 1500,
   enableOfflineQueue: false, // Redis ล่ม -> ล้มเหลวทันที ไม่ค้างรอ
 });
-redis.on('error', (err) => app.log.warn({ err: err.message }, 'redis error'));
+redis.on('error', (err) => app.log.warn({ err }, 'redis error'));
+
+registerSecurity(app);
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
@@ -84,7 +89,11 @@ process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
 
 // สร้าง/อัปเดตตารางให้เรียบร้อยก่อนเริ่มรับคำขอ (ถ้าพัง โปรแกรมจะหยุดและ Docker เปิดใหม่ให้)
-await runMigrations(db, app.log);
-await runSeed(db, app.log); // ใส่สินค้า/โค้ดส่วนลดตั้งต้น (ถ้ามีอยู่แล้วจะไม่แตะ)
-
-await app.listen({ host: '0.0.0.0', port: config.port });
+try {
+  await runMigrations(db, app.log);
+  await runSeed(db, app.log);
+  await app.listen({ host: '0.0.0.0', port: config.port });
+} catch (err) {
+  app.log.fatal({err}, 'API startup failed');
+  process.exit(1);
+}

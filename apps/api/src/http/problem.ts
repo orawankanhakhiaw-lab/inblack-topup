@@ -72,12 +72,12 @@ export function errorToProblem(error: unknown, requestId: string): Problem {
   if (typeof error === 'object' && error !== null) {
     // error ที่ Fastify สร้างเอง เช่น ข้อมูลไม่ตรง schema, JSON เสีย
     const o = error as { statusCode?: unknown; validation?: unknown; message?: unknown };
-    const message = typeof o.message === 'string' ? o.message : 'bad request';
+    // JSON parser / validation errors can echo attacker-submitted values.
     if (o.validation) {
-      return build(400, 'VALIDATION_ERROR', message, requestId);
+      return build(400, 'VALIDATION_ERROR', 'request validation failed', requestId);
     }
     if (typeof o.statusCode === 'number' && o.statusCode >= 400 && o.statusCode < 500) {
-      return build(o.statusCode, 'BAD_REQUEST', message, requestId);
+      return build(o.statusCode, 'BAD_REQUEST', 'invalid request', requestId);
     }
   }
   // ที่เหลือคือบั๊กของเรา: ไม่บอกรายละเอียดภายในให้ภายนอกรู้ (ไปดูใน log ด้วย request_id)

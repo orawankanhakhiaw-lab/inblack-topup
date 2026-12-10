@@ -5,8 +5,11 @@ import pg from 'pg';
 const secret=process.env.PAYMENT_WEBHOOK_SECRET;
 const webhook=process.env.PAYMENT_WEBHOOK_URL??'http://proxy/api/v1/webhooks/payment';
 if(!secret || !process.env.DATABASE_URL) throw Error('Missing provider configuration');
+if(!['development','test'].includes(process.env.APP_ENV??'development'))throw Error('Mock provider is not for production');
+process.on('uncaughtException',()=>{console.error('mock provider fatal error');process.exit(1);});
+process.on('unhandledRejection',()=>{console.error('mock provider fatal rejection');process.exit(1);});
 const db=new pg.Pool({connectionString:process.env.DATABASE_URL,max:5});
-db.on('error', e=>console.error('provider postgres pool:',e.message));
+db.on('error', ()=>console.error('provider postgres pool error'));
 await db.query(`CREATE SCHEMA IF NOT EXISTS mock_pay;
  CREATE TABLE IF NOT EXISTS mock_pay.ledger(event_id text PRIMARY KEY,order_id text NOT NULL,type text NOT NULL,
  amount_satang integer NOT NULL CHECK(amount_satang>=0),occurred_at timestamptz NOT NULL, reference text UNIQUE NOT NULL);
@@ -15,7 +18,7 @@ await db.query(`CREATE SCHEMA IF NOT EXISTS mock_pay;
  event_id text NOT NULL REFERENCES mock_pay.ledger(event_id),attempts integer NOT NULL DEFAULT 0,
  next_at timestamptz NOT NULL DEFAULT now(),state text NOT NULL DEFAULT 'PENDING');`);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function send(res,status,body,type='application/json'){res.writeHead(status,{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff'});res.end(type==='application/json'?JSON.stringify(body):body);}
+function send(res,status,body,type='application/json'){res.writeHead(status,{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'});res.end(type==='application/json'?JSON.stringify(body):body);}
 function valid(id,amount){return typeof id==='string' && /^ORD-\d{13}-\d{3}$/.test(id) && Number.isInteger(amount)&&amount>=0&&amount<=2147483647;}
 async function read(req){let bytes=0;const chunks=[];for await(const ch of req){bytes+=ch.length;if(bytes>65536)throw Error('body too large');chunks.push(ch);}return Buffer.concat(chunks).toString();}
 function authorized(req){const a=Buffer.from(String(req.headers['x-mock-secret']??'')),b=Buffer.from(secret);return a.length===b.length&&timingSafeEqual(a,b);}
@@ -65,7 +68,7 @@ const tick=setInterval(async()=>{
     await db.query("UPDATE mock_pay.deliveries SET state=$2,next_at=now()+($3::int*interval '1 second') WHERE id=$1",[job.id,ok?'DELIVERED':job.attempts>=8?'DEAD':'PENDING',Math.min(2**(job.attempts-1),60)]);
     console.log(JSON.stringify({event_id:job.event_id,attempt:job.attempts,delivered:ok}));
   }));
- }catch(e){console.error('delivery loop:',e.message);}finally{ticking=false;}
+ }catch(e){console.error('delivery loop error');}finally{ticking=false;}
 },500);
 const server=createServer(async(req,res)=>{
  try{
@@ -98,7 +101,7 @@ const server=createServer(async(req,res)=>{
    return send(res,200,'event_id,order_id,type,amount_satang,settled_at\n'+rows.map(x=>[x.event_id,x.order_id,x.type,x.amount_satang,x.occurred_at.toISOString()].join(',')).join('\n')+'\n','text/csv; charset=utf-8');
   }
   send(res,404,{error:'not found'});
- }catch(e){console.error(e.message);send(res,400,{error:'request rejected'});}
+ }catch(e){console.error('mock-pay request rejected');send(res,400,{error:'request rejected'});}
 });
 server.listen(Number(process.env.PORT??3000),'0.0.0.0');
 process.on('SIGTERM',async()=>{

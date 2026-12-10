@@ -2,8 +2,11 @@
 // Every attempt (including timeout failure) is committed BEFORE delaying the HTTP response.
 import {createServer} from 'node:http';
 import pg from 'pg';
+if(!['development','test'].includes(process.env.APP_ENV??'development'))throw Error('Mock provider is not for production');
+process.on('uncaughtException',()=>{console.error('mock provider fatal error');process.exit(1);});
+process.on('unhandledRejection',()=>{console.error('mock provider fatal rejection');process.exit(1);});
 const db=new pg.Pool({connectionString:process.env.DATABASE_URL,max:10});
-db.on('error',e=>console.error('mock-game database:',e.message));
+db.on('error',()=>console.error('mock-game database error'));
 const rate=name=>{const n=Number(process.env[name]??0);if(!Number.isFinite(n)||n<0||n>1)throw Error(name+' must be between 0 and 1');return n;};
 const fail=rate('FAIL_RATE'),timeout=rate('TIMEOUT_RATE'),successTimeout=rate('SUCCESS_BUT_TIMEOUT_RATE');
 if(fail+timeout+successTimeout>1)throw Error('game failure rates must sum to <= 1');
@@ -15,7 +18,7 @@ await db.query(`CREATE SCHEMA IF NOT EXISTS mock_game;
  outcome text NOT NULL CHECK(outcome IN ('SUCCESS','FAILED')),created_at timestamptz NOT NULL DEFAULT now());
  CREATE INDEX IF NOT EXISTS attempts_reference_idx ON mock_game.attempts(reference);`);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function send(res,status,value){if(res.destroyed)return;res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));}
+function send(res,status,value){if(res.destroyed)return;res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'});res.end(JSON.stringify(value));}
 async function read(req){let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>65536)throw Error('body too large');chunks.push(c);}return JSON.parse(Buffer.concat(chunks).toString());}
 const server=createServer(async(req,res)=>{
  try{
@@ -28,7 +31,7 @@ const server=createServer(async(req,res)=>{
    const outcome=['FAIL','TIMEOUT'].includes(mode)?'FAILED':'SUCCESS';
    // No unique constraint on reference; provider is deliberately NOT idempotent.
    await db.query('INSERT INTO mock_game.attempts(reference,game_uid,sku,qty,outcome) VALUES($1,$2,$3,$4,$5)',[reference,game_uid,sku,qty,outcome]);
-   console.log(JSON.stringify({reference,mode,outcome})); // never log game UID
+   console.log(JSON.stringify({mode,outcome})); // never log game UID
    await sleep(latency+(['TIMEOUT','SUCCESS_TIMEOUT'].includes(mode)?10000:0));
    return send(res,outcome==='SUCCESS'?200:503,{reference,status:outcome});
   }
@@ -43,7 +46,7 @@ const server=createServer(async(req,res)=>{
    await sleep(latency);return send(res,200,Object.fromEntries(rows.map(x=>[x.reference,x.successes])));
   }
   return send(res,404,{error:'not found'});
- }catch(e){console.error('mock-game request:',e.message);send(res,500,{error:'provider unavailable'});}
+ }catch(e){console.error('mock-game request error');send(res,500,{error:'provider unavailable'});}
 });
 server.listen(Number(process.env.PORT??3000),'0.0.0.0');
 process.on('SIGTERM',()=>{server.close(()=>db.end());});

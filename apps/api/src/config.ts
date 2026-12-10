@@ -5,8 +5,11 @@ function required(name: string): string {
   return v;
 }
 
+// This repository intentionally runs simulated providers and seeded test admins.
+const appEnv=process.env.APP_ENV??'development';
+if(!['development','test'].includes(appEnv))throw Error('This mock stack supports APP_ENV=development or test only; production deployment is not supported');
 export const config = {
-  appEnv: process.env.APP_ENV ?? 'development',
+  appEnv,
   port: Number(process.env.PORT ?? 3000),
   instanceName: process.env.INSTANCE_NAME ?? 'api',
   databaseUrl: required('DATABASE_URL'),

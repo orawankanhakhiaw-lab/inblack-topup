@@ -1,6 +1,7 @@
 import type {FastifyInstance} from 'fastify';
 import type {Pool} from 'pg';
 import type {ServerResponse} from 'node:http';
+import {API_SECURITY_HEADERS} from '../http/security.js';
 import {HttpError} from '../http/problem.js';
 import {authorizeOrder,normalizeOrderId,notFound,type TrackingRedis} from '../tracking/access.js';
 import {encodeEvent,latestSequence,parseLastEventId,replayEvents} from '../realtime/events.js';
@@ -34,7 +35,7 @@ export function registerOrderEventRoutes(app:FastifyInstance,db:Pool,redis:Track
   const closed=()=>wake.notify();raw.once('close',closed);
   reply.hijack();
   try{
-   raw.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store, no-transform',
+   raw.writeHead(200,{...API_SECURITY_HEADERS,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store, no-transform',
     'X-Accel-Buffering':'no','Connection':'keep-alive','X-Request-Id':req.id,'X-Instance':instance});
    raw.flushHeaders();
    if(!await write(raw,'retry: 1000\n: connected\n\n'))return;

@@ -18,7 +18,22 @@ try{
  browser=await chromium.launch({headless:true,...(process.env.P1_CHROMIUM_PATH?{executablePath:process.env.P1_CHROMIUM_PATH,args:['--no-sandbox']}:{})});
  const page=await browser.newPage({viewport:{width:320,height:850}});
  const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
- await page.goto(base);await page.getByRole('heading',{name:'เลือกสินค้า'}).waitFor();
+ await page.addInitScript(()=>{window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective));});
+ // Test parser-inserted inline script, not CDP evaluation (which can bypass CSP).
+ const probe=await browser.newPage();
+ await probe.addInitScript(()=>{window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective));});
+ await probe.route(base+'/',async route=>{
+  const response=await route.fetch();
+  const body=(await response.text()).replace('</body>','<script>window.__unexpectedInlineScript=true</script></body>');
+  await route.fulfill({response,body});
+ });
+ const landing=await probe.goto(base);assert.match(landing.headers()['content-security-policy'],/nonce-/);
+ await probe.waitForFunction(()=>window.__cspViolations.some(v=>v.startsWith('script-src')));
+ assert.equal(await probe.evaluate(()=>!!window.__unexpectedInlineScript),false);
+ await probe.close();
+ console.log('PASS browser enforces nonce CSP (untrusted inline script blocked)');
+ await page.goto(base);
+ await page.getByRole('heading',{name:'เลือกสินค้า'}).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px overflow');
  await page.getByRole('link',{name:'1,000 Diamonds',exact:true}).click();
  await page.getByRole('heading',{name:'1,000 Diamonds',exact:true}).waitFor();
@@ -70,7 +85,7 @@ try{
  await page.getByRole('button',{name:'ค้นหาออเดอร์'}).click();
  await page.waitForFunction(()=>document.querySelector('[data-testid=order-status]')?.textContent==='คืนเงินแล้ว');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'tracking 320px overflow');
- assert.deepEqual(pageErrors,[]);
+ assert.deepEqual(pageErrors,[]);assert.deepEqual(await page.evaluate(()=>window.__cspViolations),[]);
  console.log('PASS checksum, noindex, guest re-lookup and timeline at 320px');
  safe=true;
 }finally{

@@ -56,3 +56,17 @@
   ผ่าน local HTTP proxy (ไม่ใช่ Docker/Nginx); Chromium ระบบขาด binary จึงใช้ bundled headless Chromium
 - Browser ตรวจ lost-response retry, payment duplicate, live COMPLETED/REFUNDED, checksum,
   noindex และ 320px; ยังไม่ใช่ผล Lighthouse/WCAG audit หรือ Admin UI
+
+### 2026-12-10 การใช้ AI ใน P1.4
+- ตรวจพบ Fastify default request logging อาจมี raw URL/IP และ error serializer อาจมี PG detail;
+  เปลี่ยนเป็น allowlist route/status/request ID, ตัด credential/PII จาก error และ log
+- เพิ่ม Nginx headers รวม error response, CSP nonce ผ่าน Next Proxy, dynamic rendering,
+  loopback-only ports และ fail-closed APP_ENV guard สำหรับ mock stack
+- TypeScript พบ Fastify serializer contract ต้องมี type/message/stack;
+  แก้โดยใช้ค่าคงที่ redacted แทน raw error (ไม่ cast ข้าม type)
+- การทดสอบ CSP รอบแรกใช้ CDP evaluate แทรก script ซึ่งรันได้แม้มี CSP;
+  เปลี่ยนเป็น parser-inserted script จาก HTML response เดิมพร้อม CSP header จริง จึงตรวจได้ถูกต้อง
+- ไม่อ้างว่า production-ready; TLS, real secrets/provider, แยกสิทธิ์ DB และ admin login hardening ยังต้องทำ
+- Local Nginx 1.27.5 + PG16 + Redis7 + Chromium: 94 unit tests, CSP/HTTP checks, checkout/refund SSE,
+  normal/Redis-down replay, refund concurrency, worker/payment and 500 requests regression ผ่าน; canary ไม่ปรากฏใน logs.
+  ทดสอบ local Nginx ด้วยการแทน upstream เป็น loopback เท่านั้น ยังต้องยืนยัน Docker บน Windows

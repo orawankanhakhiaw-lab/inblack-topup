@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inblack_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-inblack}
     ports:
-      - "${POSTGRES_HOST_PORT:-5433}:5432"   # 5433 กันชนกับ Postgres ที่อาจลงในเครื่อง Windows อยู่แล้ว
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"   # 5433 กันชนกับ Postgres ที่อาจลงในเครื่อง Windows อยู่แล้ว
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -75,13 +75,14 @@ services:
   mock-game:
     build: ./apps/mock-game
     environment:
-      <<: *api-env
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgres://${POSTGRES_USER:-inblack}:${POSTGRES_PASSWORD:-inblack_dev_password}@postgres:5432/${POSTGRES_DB:-inblack}
       FAIL_RATE: ${FAIL_RATE:-0}
       TIMEOUT_RATE: ${TIMEOUT_RATE:-0}
       SUCCESS_BUT_TIMEOUT_RATE: ${SUCCESS_BUT_TIMEOUT_RATE:-0}
       LATENCY_MS: ${LATENCY_MS:-0}
     ports:
-      - "${MOCK_GAME_HOST_PORT:-8082}:3000"
+      - "127.0.0.1:${MOCK_GAME_HOST_PORT:-8082}:3000"
     depends_on:
       postgres: { condition: service_healthy }
     restart: unless-stopped
@@ -89,10 +90,12 @@ services:
   mock-pay:
     build: ./apps/mock-pay
     environment:
-      <<: *api-env
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgres://${POSTGRES_USER:-inblack}:${POSTGRES_PASSWORD:-inblack_dev_password}@postgres:5432/${POSTGRES_DB:-inblack}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_test_inblackm_2026}
       PAYMENT_WEBHOOK_URL: http://proxy/api/v1/webhooks/payment
     ports:
-      - "${MOCK_PAY_HOST_PORT:-8081}:3000"
+      - "127.0.0.1:${MOCK_PAY_HOST_PORT:-8081}:3000"
     depends_on:
       postgres: { condition: service_healthy }
     restart: unless-stopped
@@ -119,7 +122,7 @@ services:
   proxy:
     image: nginx:1.27-alpine
     ports:
-      - "${PROXY_HOST_PORT:-8080}:80"
+      - "127.0.0.1:${PROXY_HOST_PORT:-8080}:80"
     volumes:
       - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
