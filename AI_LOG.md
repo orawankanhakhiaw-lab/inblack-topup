@@ -1,3 +1,7 @@
+# AI usage log
+
+เครื่องมือที่ใช้: ChatGPT (ออกแบบ/เขียนโค้ด ทดสอบ อธิบาย และจัดทำเอกสาร); Claude Design export ยังไม่รวมใน repo ณ checkpoint นี้.
+
 ### 2026-12-09 AI คาดว่า api ที่ถูก docker kill จะฟื้นเอง
 - AI บอกว่า: ตั้ง `restart: unless-stopped` แล้ว api-1 ที่ถูก `docker kill` ต้องกลับมาเองภายในไม่กี่วินาที
 - ผิดตรงไหน: ทดสอบจริงแล้ว api-1 ไม่กลับมาเลยเกิน 10 นาที (`docker compose ps` ไม่เห็น api-1)
@@ -70,3 +74,15 @@
 - Local Nginx 1.27.5 + PG16 + Redis7 + Chromium: 94 unit tests, CSP/HTTP checks, checkout/refund SSE,
   normal/Redis-down replay, refund concurrency, worker/payment and 500 requests regression ผ่าน; canary ไม่ปรากฏใน logs.
   ทดสอบ local Nginx ด้วยการแทน upstream เป็น loopback เท่านั้น ยังต้องยืนยัน Docker บน Windows
+
+### 2026-12-10 P1.5 — Audit เอกสารและหลักฐาน
+- ChatGPT ตรวจ repository commit 4f3f676, routes/DTO/schema, migrations, Compose, ADR และผล Windows; เพิ่ม README, architecture, OpenAPI, runbook, SEO และ ADR ที่ขาด โดยไม่แก้ runtime.
+- กรณีผู้พัฒนาจับความผิดพลาดเพิ่มเติม (นอกเหนือจาก Docker kill และ Nginx ด้านบน): P0.3 Windows fail-mode test รายงาน COMPLETED ไม่ใช่ REFUNDED; คำสั่งเดิมตั้ง FAIL_RATE หลัง recreate ทำให้ container ยังใช้ค่าเก่า. ผู้พัฒนาส่งผล assertion, printenv และ rerun หลังตั้ง env ก่อน recreate; ผ่าน fail-mode และ timeout-success. เป็นหลักฐานกรณีแก้คำแนะนำด้านลำดับคำสั่ง ไม่ใช่หลักฐานบั๊ก worker.
+- กรณี git email ผิดรูปแบบมีระบุในบันทึกผู้พัฒนา Pasted text ข้อ 9 แต่ไม่มี transcript รายละเอียดใน repo นี้ จึงไม่สร้างรายละเอียดหรืออ้างผลที่ตรวจไม่ได้.
+- Windows verification ที่ผู้พัฒนาส่งจริง: P1.2 normal 72/67ms, Redis-down 464ms; P1.3 Playwright และ Compose pass; P1.4 security/CSP/log canary (ไม่พบ), SSE 44ms, cleanup และ Compose pass; push 4f3f676. P0.5 Windows host ECONNRESET สองครั้ง ทดสอบใน Docker network ผ่าน ไม่ยืนยันว่าแก้ root cause แล้ว.
+- เอกสารแยกสิ่งที่ยังไม่ได้ทำ (OTP, My Orders, Admin UI, reconciliation report, SEO/language/CI/Lighthouse, production, design export) จากผลทดสอบจริง. สเปกไม่ใช่การรับรอง contract test ครบทุก response.
+- P1.5 validation: Swagger Parser ตรวจ OpenAPI 3.0.3 ผ่าน, ตรวจพบ Fastify routes ครบ 12/12,
+  20 paths/21 operations เมื่อรวม web health และ simulator routes; เปรียบเทียบ status/content-type/schema
+  จาก live stack 20 ตัวอย่าง (รวม SSE status frame, payment/refund, guest tracking) ผ่านทั้งหมด
+  โดยใช้ PG16/Redis7/Nginx 1.27.5 และ compiled app จาก checkpoint P1.4 ในฐานข้อมูลชั่วคราวแยก.
+  ไม่ใช่ exhaustive contract/CI suite; ไม่เปลี่ยน runtime หรือข้อมูลบนเครื่องผู้พัฒนา.

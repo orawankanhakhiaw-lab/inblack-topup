@@ -1,37 +1,119 @@
 # InBlack Top-Up Platform
 
-## วิธีรัน (development)
+Full Stack Developer internship assignment · ระบบเติมเกมจำลองที่เน้นความถูกต้องของธุรกรรมและการกู้คืนเมื่อระบบล้มเหลว
+
+**ขอบเขตตาม checkpoint 4f3f676 (10 ธ.ค. 2026):** P0.1–P0.5 และ P1.1–P1.4 ผ่าน Windows; P1.5 จัดทำเอกสารตาม implementation จริง. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
+
+## Quick start
+ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย)
 ```sh
-docker compose up --build
+git clone https://github.com/orawankanhakhiaw-lab/inblack-topup.git
+cd inblack-topup
+docker compose up -d --build
+docker compose ps
+curl http://localhost:8080/readyz
 ```
-- Web: http://localhost:8080/
-- API health: http://localhost:8080/healthz และ http://localhost:8080/readyz
-- Mock-pay: http://localhost:8081/
-- Mock-game: http://localhost:8082/
-- Mailpit UI: http://localhost:8025/ (SMTP port 1025)
-- PostgreSQL host port 5433
+บน Windows ใช้ `curl.exe`. รอ web/postgres/redis healthy และทั้งสอง API ready; ถ้า recreate API/web/mock-pay ให้ recreate proxy ด้วย `docker compose up -d --force-recreate proxy` (DNS upstream ถูก resolve ตอน Nginx start).
 
-Compose มี postgres, redis, api-1, api-2, proxy, worker, mock-pay, mock-game,
-web และ mailpit. Web เรียก API ผ่าน proxy; API ทั้งสองใช้ฐานข้อมูลเดียวกัน.
-รหัสผ่าน/secret ตั้งต้นเป็นค่า development เท่านั้น ไม่ใช่ระบบเงินจริง.
-พอร์ตที่เผยแพร่ bind 127.0.0.1 เท่านั้น; APP_ENV รองรับ development/test; ห้ามเปิด stack นี้สู่ Internet.
+| Service | URL/host port |
+|---|---|
+| Web / API (Nginx) | http://localhost:8080/ |
+| Tracking | http://localhost:8080/track |
+| API health / readiness | http://localhost:8080/healthz และ /readyz |
+| Mock-pay | http://localhost:8081/ |
+| Mock-game | http://localhost:8082/healthz |
+| Mailpit | http://localhost:8025/ (SMTP 1025) |
+| PostgreSQL | localhost:5433 |
 
-## สถานะงาน
-- [x] ระบบธุรกรรมหลัก P0.1–P0.4 (ผ่าน Windows regression tests)
-- [x] โครง Next.js App Router และ Mailpit ใน Compose
-- [x] ยืนยัน Compose 10 services, SMTP และ clean-volume test บน Windows (P0.5); concurrency ผ่านภายใน Docker Network (Windows host port 18080 พบ ECONNRESET สองครั้ง ยังไม่ทราบสาเหตุ)
-- [x] เพิ่ม guest order tracking API, IDOR protection และ Redis rate limiting (ผ่านการทดสอบบน Windows และ push 892fea4)
-- [x] เพิ่ม SSE + Redis Pub/Sub และ replay (ผ่าน Windows normal/Redis down/recovery และ push 1d755db)
-- [x] Customer Storefront, checkout, mock payment, tracking UI (Playwright และ Compose ผ่าน Windows; push f7836fd)
-- [x] P1.4 Security headers, nonce CSP, safe logs และ localhost-only demo (รอ Windows verification)
-- [ ] OTP, Admin UI, reconciliation report, SEO/TH-EN, production deployment hardening และเอกสารส่งงานฉบับเต็ม
+Compose 10 services: postgres, redis, api-1, api-2, proxy, worker, mock-pay, mock-game, web, mailpit. API replicas ใช้ฐานข้อมูลและ Redis ร่วมกัน; API, worker และ Redis ไม่มี published port. Published ports ทั้งหมด bind 127.0.0.1. หยุดด้วย `docker compose stop` หรือ `docker compose down` โดยไม่ใช้ -v เพื่อรักษาข้อมูล.
 
-ขั้นตอนทดสอบ: [P0.5 Compose](docs/P0-compose-test.md)
+ค่า default ใน [.env.example](.env.example) ใช้ได้ทันที (ไม่ต้องสร้าง .env); หากเปลี่ยนค่าสร้าง .env ที่ไม่ commit. APP_ENV รองรับ development/test เท่านั้น. NODE_ENV=production ของ image เป็น optimized build ไม่ได้แปลว่า production-ready.
 
-ขั้นตอนทดสอบ: [P1.1 Order tracking](docs/P1-tracking-test.md)
+## Demo flow
+1. เปิดหน้าร้าน เพิ่มสินค้า เช่น 1,000 Diamonds x2; ใส่ SAVE10 เลือก Credit Card: ยอด 669.80 บาท (66,980 สตางค์).
+2. กรอก Game UID เช่น UID-123 และอีเมลทดสอบที่ไม่ซ้ำ เช่น demo1@example.test. ยืนยันคำสั่งซื้อ; เก็บ order ID.
+3. เลือกจำลองจ่ายสำเร็จ/failed/duplicate/delayed/wrong amount. ไม่มีข้อมูลบัตรหรือเงินจริง.
+4. ดู timeline สดจน COMPLETED; กลับมาค้นหา /track ด้วยเลขออเดอร์และอีเมลเดียวกัน.
+5. Admin login/refund ผ่าน API (ยังไม่มี Admin UI); ดู spec และ runbook. partial refund คงสถานะเดิม; full refund ต้องรอ signed callback จึงเป็น REFUNDED.
 
-ขั้นตอนทดสอบ: [P1.2 SSE](docs/P1-sse-test.md)
+| สินค้า | ราคา (บาท) | ข้อจำกัดตั้งต้น |
+|---|---:|---|
+| DIAMOND-1000 | 349.00 | ไม่จำกัด |
+| DIAMOND-5000 | 1,590.00 | ไม่จำกัด |
+| MONTHLY-PASS | 179.00 | 1 ต่อออเดอร์ |
+| FLASH-SKIN-01 | 99.00 | 100 ชิ้น; 2 ต่ออีเมล |
 
-ขั้นตอนทดสอบ: [P1.3 Customer Storefront](docs/P1-storefront-test.md)
+SAVE10 ลด 10% สูงสุด 50 บาท ขั้นต่ำ 200 บาท ใช้ได้ 10 ครั้งรวมและ 1 ต่ออีเมล; FLAT20 ลด 20 บาท ขั้นต่ำ 100 บาท ไม่จำกัดจำนวน. Quote ไม่จองสิทธิ์; create order ตรวจและจองจริงใน transaction.
 
-ขั้นตอนทดสอบ: [P1.4 Security](docs/P1-security-test.md)
+### บัญชีทดสอบ (seed เท่านั้น ไม่ใช่ credentials จริง)
+| Role | Email | Password demo | สิทธิ์ที่มีจริง |
+|---|---|---|---|
+| viewer | viewer@example.com | Viewer#2026-test | อ่านออเดอร์ |
+| support | support@example.com | Support#2026-test | อ่านออเดอร์ |
+| finance | finance@example.com | Finance#2026-test | อ่านและขอ refund |
+| superadmin | superadmin@example.com | Super#2026-test | อ่านและขอ refund |
+
+Login: POST /api/v1/admin/login (JSON email/password) คืน Bearer token อายุ 8 ชั่วโมง; session hash อยู่ใน PostgreSQL. Guest track token อายุ 900 วินาที. ไม่ใส่ token ใน URL/log. Refund ใช้ Idempotency-Key, reason และ amount_satang; HTTP 202 ยังไม่ยืนยันคืนเงิน. [OpenAPI](openapi.yaml) อธิบาย schema/status/headers.
+
+## Test (host PowerShell)
+จาก root:
+```powershell
+cd apps/api
+npm ci
+npm test
+npm run typecheck
+cd ../web
+npm ci
+npm run typecheck
+npm run build
+npx playwright install chromium
+cd ../..
+node scripts/p0-compose-smoke.mjs
+node scripts/p1-security.mjs
+```
+API baseline 94 unit tests ผ่านฝั่งผู้ช่วย; P1.4 HTTP/browser/SSE/Compose ผ่าน Windows ตาม log. ใช้สคริปต์ด้านล่างกับ **ฐานข้อมูลทดสอบว่างที่อนุญาตให้ล้างได้เท่านั้น**; ห้ามใช้กับข้อมูลจริง. แต่ละคู่มือระบุ env, baseline, การหยุด worker เฉพาะกรณี และ cleanup. อย่ารัน suites ที่ truncate พร้อมกัน. หากล้มเหลวให้ตรวจสอบก่อนล้างข้อมูล.
+
+| หัวข้อ | วิธีทดสอบ |
+|---|---|
+| Stock/voucher/idempotency | [P0.1](docs/P0-idempotency-test.md) |
+| Payment/late/refund auto | [P0.2](docs/P0-payment-test.md) |
+| Worker/retry/timeout | [P0.3](docs/P0-worker-test.md) |
+| Admin refund concurrency | [P0.4](docs/P0-refund-test.md) |
+| Clean Compose / SMTP | [P0.5](docs/P0-compose-test.md) |
+| Tracking / IDOR / rate limit | [P1.1](docs/P1-tracking-test.md) |
+| SSE normal/Redis down | [P1.2](docs/P1-sse-test.md) |
+| Playwright checkout/refund | [P1.3](docs/P1-storefront-test.md) |
+| Headers / logs / CSP | [P1.4](docs/P1-security-test.md) |
+
+หลักฐาน: 500 requests → 100 orders/400 OUT_OF_STOCK; 20 same key → 1 order; SAVE10 30 requests → 10 accepted; refund concurrent pending balance; timeout after game success ไม่มี POST ซ้ำ; P1.2 Windows SSE 72/67ms, Redis-down 464ms; P1.4 Windows SSE 44ms; E2E 320px/noindex/checkout/refund และ CSP pass. Clean Compose test ผ่าน; Windows host port 18080 concurrency เคย ECONNRESET สองครั้ง (สาเหตุยังไม่ยืนยัน), same test ใน Docker network ผ่าน. ไม่ใช่ benchmark/SLA production.
+
+**P1.5 document validation:** OpenAPI 3.0.3 ผ่าน Swagger Parser; ครบ Fastify routes 12/12, 20 paths/21 operations รวม web health และ simulator routes. ตรวจ live status/content-type/schema และ SSE frame 20 ตัวอย่างจาก stack แยก ผ่านทั้งหมด; ยังไม่ใช่ exhaustive contract suite หรือ CI. ลิงก์สัมพัทธ์ในเอกสารและ git diff --check ผ่าน.
+
+## Scope / submission checklist
+| Requirement | สถานะ ณ checkpoint |
+|---|---|
+| Pricing integer satang, order checksum, state machine | Implemented + tested |
+| Atomic stock/voucher, idempotency, signed webhooks, late payments | Implemented + tested |
+| Durable worker, retry, DLQ, safe uncertain outcomes, refund/RBAC | Implemented + tested |
+| 10-service Compose, Mailpit SMTP smoke, load balance/failover | Implemented + tested |
+| Guest track, masking, rate limit, SSE/replay | Implemented + tested |
+| Customer storefront + mock payment + tracking UI | Implemented + tested |
+| Security headers/log allowlist/loopback-only | Implemented + tested |
+| README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Documentation baseline P1.5 |
+| OTP + My Orders / cookie sessions | Not implemented |
+| Admin UI/list/filter/audit read/manual reconciliation | Not implemented; login/refund API only |
+| Reconciliation report | Not implemented; read-only diagnostic queries in RUNBOOK, provider CSV available |
+| Prometheus /metrics, Jaeger, GitHub Actions and complete contract suite | Not implemented; manual tests/scripts available |
+| TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | Not implemented; SSR, Thai, product routes, track noindex available |
+| Formal Lighthouse/WCAG audit, native mobile, public deploy | Not implemented; browser 320px smoke only |
+| design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |
+
+## เอกสาร
+- [ARCHITECTURE.md](ARCHITECTURE.md): diagram, invariants, data flow
+- [ADR index](docs/adr/README.md): technical decisions
+- [openapi.yaml](openapi.yaml): implemented Fastify routes and local simulator contract
+- [RUNBOOK.md](RUNBOOK.md): diagnostics, DLQ, refund, reconciliation
+- [SEO.md](SEO.md): implemented SEO and gaps
+- [AI_LOG.md](AI_LOG.md): AI use and verified corrections
+
+**Production warning:** seeded test credentials, simulated providers, shared DB privileges, no TLS, no admin login rate limiting/OTP; cannot use for real payments. No secrets from real systems should enter repo. No public deploy is claimed.
