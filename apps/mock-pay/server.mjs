@@ -39,7 +39,7 @@ async function createEvent(order_id,amount_satang,type,reference,copies,delay){
     const prev=(await c.query("SELECT coalesce(sum(amount_satang),0)::int AS n FROM mock_pay.ledger WHERE order_id=$1 AND type='payment.refunded'",[order_id])).rows[0].n;
     // Direct, signed grader webhook may represent an external capture absent from the simulator ledger.
     // Allow one trusted automatic-refund command up to that declared amount. Reconciliation flags missing capture.
-    if(prev+amount_satang>(captured?.amount_satang??amount_satang)) throw Error('refund exceeds capture');
+    if((reference.startsWith('admin:')&&!captured)||prev+amount_satang>(captured?.amount_satang??amount_satang)) throw Error('refund exceeds capture');
   }
   const id='evt_'+randomUUID();
   await c.query('INSERT INTO mock_pay.ledger VALUES($1,$2,$3,$4,now(),$5)',[id,order_id,type,amount_satang,reference]);
@@ -57,8 +57,9 @@ const tick=setInterval(async()=>{
    WHERE id IN (SELECT id FROM mock_pay.deliveries WHERE state='PENDING' AND attempts<8 AND next_at<=now() ORDER BY id LIMIT 10 FOR UPDATE SKIP LOCKED)
    RETURNING id,event_id,attempts`);
   await Promise.all(rows.map(async job=>{
-    const e=(await db.query('SELECT event_id,type,order_id,amount_satang,occurred_at FROM mock_pay.ledger WHERE event_id=$1',[job.event_id])).rows[0];
-    const raw=JSON.stringify({...e,currency:'THB',occurred_at:e.occurred_at.toISOString()});
+    const e=(await db.query('SELECT event_id,type,order_id,amount_satang,occurred_at,reference FROM mock_pay.ledger WHERE event_id=$1',[job.event_id])).rows[0];
+    const {reference,...event}=e;
+    const raw=JSON.stringify({...event,currency:'THB',occurred_at:e.occurred_at.toISOString(),...(e.type==='payment.refunded'&&reference.startsWith('admin:')?{reference}:{})});
     const t=Math.floor(Date.now()/1000);const sig=createHmac('sha256',secret).update(t+'.'+raw).digest('hex');
     let ok=false;try{const r=await fetch(webhook,{method:'POST',headers:{'content-type':'application/json','X-IBH-Signature':`t=${t},v1=${sig}`},body:raw,signal:AbortSignal.timeout(5000)});ok=r.ok;await r.arrayBuffer();}catch{}
     await db.query("UPDATE mock_pay.deliveries SET state=$2,next_at=now()+($3::int*interval '1 second') WHERE id=$1",[job.id,ok?'DELIVERED':job.attempts>=8?'DEAD':'PENDING',Math.min(2**(job.attempts-1),60)]);
@@ -88,7 +89,7 @@ const server=createServer(async(req,res)=>{
   if(req.method==='POST'&&u.pathname==='/refunds'){
    if(!authorized(req))return send(res,401,{error:'unauthorized'});
    const {order_id,amount_satang,reference}=JSON.parse(await read(req));
-   if(!valid(order_id,amount_satang)||amount_satang<=0||!['late:'+order_id,'fulfillment:'+order_id].includes(reference))return send(res,400,{error:'invalid refund'});
+   if(!valid(order_id,amount_satang)||amount_satang<=0||(!['late:'+order_id,'fulfillment:'+order_id].includes(reference)&&(typeof reference!=='string'||!/^admin:[a-f0-9-]{36}$/.test(reference))))return send(res,400,{error:'invalid refund'});
    return send(res,202,{event_id:await createEvent(order_id,amount_satang,'payment.refunded',reference,1,0)});
   }
   if(req.method==='GET'&&u.pathname==='/settlement.csv'){

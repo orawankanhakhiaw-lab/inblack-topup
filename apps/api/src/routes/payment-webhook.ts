@@ -9,7 +9,9 @@ function parseEvent(raw:Buffer):PaymentEvent{
   try{v=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(400,'VALIDATION_ERROR','invalid JSON');}
   if(!v || typeof v!=='object' || Array.isArray(v)) throw new HttpError(400,'VALIDATION_ERROR','invalid payment event');
   const e=v as Record<string,unknown>;
-  if(Object.keys(e).length!==6 || typeof e.event_id!=='string' || !/^[A-Za-z0-9_.:-]{1,255}$/.test(e.event_id) ||
+  const hasReference=Object.hasOwn(e,'reference');
+  if(Object.keys(e).length!==(hasReference?7:6) ||
+    (hasReference && (e.type!=='payment.refunded' || typeof e.reference!=='string' || !/^admin:[a-f0-9-]{36}$/.test(e.reference))) || typeof e.event_id!=='string' || !/^[A-Za-z0-9_.:-]{1,255}$/.test(e.event_id) ||
     typeof e.order_id!=='string' || !/^ORD-\d{13}-\d{3}$/.test(e.order_id) ||
     typeof e.type!=='string' || !['payment.succeeded','payment.failed','payment.refunded'].includes(e.type) ||
     typeof e.amount_satang!=='number' || !Number.isInteger(e.amount_satang) || e.amount_satang<0 || e.amount_satang>2147483647 ||

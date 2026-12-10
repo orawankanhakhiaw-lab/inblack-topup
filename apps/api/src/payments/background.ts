@@ -9,7 +9,7 @@ export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,
     // Lease one durable job atomically. HTTP is outside the database transaction.
     const job=(await db.query<{order_id:string;reference:string;amount_satang:number}>(`UPDATE payment_refund_jobs
       SET attempts=attempts+1,next_attempt_at=now()+interval '15 seconds'
-      WHERE order_id=(SELECT order_id FROM payment_refund_jobs WHERE state='PENDING' AND next_attempt_at<=now()
+      WHERE reference=(SELECT reference FROM payment_refund_jobs WHERE state='PENDING' AND next_attempt_at<=now()
         ORDER BY next_attempt_at LIMIT 1 FOR UPDATE SKIP LOCKED)
       RETURNING order_id,reference,amount_satang`)).rows[0];
     if(job){

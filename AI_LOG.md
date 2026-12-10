@@ -9,3 +9,12 @@
 - ผลจริง: ยิง 6 ครั้งได้ api-1 ล้วน, หลัง kill api-1 คำขอแรกค้างเกิน 15 วินาที
 - จับได้ด้วยวิธี: ทดสอบแบบกรรมการ (ยิงซ้ำ, kill, ยิงอีก) และดูเวลาตอบ
 - แก้เป็น: เพิ่ม `zone` และ `proxy_connect_timeout 1s` แล้วทดสอบซ้ำ ได้สลับสม่ำเสมอและช้าแค่ครั้งเดียว 1 วินาที
+
+### 2026-12-10 การใช้ AI ใน P0.4
+- เครื่องมือ: ChatGPT ช่วยออกแบบ migration 008, session/RBAC, การล็อกยอดคืนเงิน,
+  signed callback, audit log, สคริปต์ทดสอบ และ ADR
+- ตรวจด้วย unit tests 81 เคส, TypeScript และการยิง API สองตัวร่วมกับ PostgreSQL จริง
+  และ mock services; ผู้พัฒนาจะตรวจ Docker/Windows ซ้ำก่อน commit
+- กรณีที่ตรวจพบจากการทดสอบ P0.3 บน Windows: fail mode ได้ COMPLETED แทน REFUNDED
+  เพราะตัวแปร environment ถูกตั้งหลัง recreate mock-game; ยืนยันด้วย printenv
+  และตั้งตัวแปรก่อน recreate แล้วทดสอบทั้ง fail/success-timeout ใหม่จนผ่าน

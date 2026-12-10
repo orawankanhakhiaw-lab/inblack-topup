@@ -78,7 +78,7 @@ export async function withIdempotency(
     try {
       result = await execute(client);
     } catch (err) {
-      if (!(err instanceof DomainError)) throw err; // 5xx ไม่ cache: rollback ทุกอย่างเพื่อ retry
+      if (!(err instanceof DomainError) && !(err instanceof HttpError && err.status >= 400 && err.status < 500)) throw err; // 5xx ไม่ cache: rollback ทุกอย่างเพื่อ retry
       await client.query('ROLLBACK TO SAVEPOINT business_operation');
       const problem = errorToProblem(err, requestId);
       result = { status: problem.status, body: JSON.stringify(problem) };

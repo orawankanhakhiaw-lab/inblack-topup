@@ -6,7 +6,7 @@ import { RELEASED_STATUSES } from '../orders/create-order.js';
 
 export interface PaymentEvent {
   event_id: string; order_id: string; type: 'payment.succeeded' | 'payment.failed' | 'payment.refunded';
-  amount_satang: number; currency: 'THB'; occurred_at: string;
+  amount_satang: number; currency: 'THB'; occurred_at: string; reference?: string;
 }
 export interface Order {
   id: string; email: string; status: OrderStatus; voucher_code: string | null;
@@ -77,8 +77,8 @@ export async function processPayment(db:Pool,e:PaymentEvent):Promise<{outcome:st
     const o=(await c.query<Order>('SELECT id,email,status,voucher_code,total_satang,paid_satang,refunded_satang,expires_at FROM orders WHERE id=$1 FOR UPDATE',[e.order_id])).rows[0];
     if(!o) throw new HttpError(404,'ORDER_NOT_FOUND','order not found');
     const hash=requestHash(e);
-    const inserted=await c.query(`INSERT INTO payment_events(event_id,order_id,type,amount_satang,currency,occurred_at,request_hash)
-      VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(event_id) DO NOTHING`,[e.event_id,e.order_id,e.type,e.amount_satang,e.currency,e.occurred_at,hash]);
+    const inserted=await c.query(`INSERT INTO payment_events(event_id,order_id,type,amount_satang,currency,occurred_at,request_hash,reference)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(event_id) DO NOTHING`,[e.event_id,e.order_id,e.type,e.amount_satang,e.currency,e.occurred_at,hash,e.reference??null]);
     if(inserted.rowCount===0){
       const prev=(await c.query<{request_hash:string;outcome:string}>('SELECT request_hash,outcome FROM payment_events WHERE event_id=$1',[e.event_id])).rows[0];
       if(!prev || prev.request_hash!==hash) throw new HttpError(422,'EVENT_ID_REUSED','event_id already used with different payload');
@@ -120,12 +120,22 @@ export async function processPayment(db:Pool,e:PaymentEvent):Promise<{outcome:st
         }
       }
     }else {
-      const job=(await c.query<{amount_satang:number;state:string}>('SELECT amount_satang,state FROM payment_refund_jobs WHERE order_id=$1 FOR UPDATE',[o.id])).rows[0];
-      if(job?.state==='PENDING' && ['EXPIRED','FAILED'].includes(o.status) && e.amount_satang===job.amount_satang && e.amount_satang===o.paid_satang && o.refunded_satang===0){
-        await c.query('UPDATE orders SET refunded_satang=$2 WHERE id=$1',[o.id,e.amount_satang]);
-        await transition(c,o,'REFUNDED','provider confirmed automatic refund',e.event_id);
-        await c.query("UPDATE payment_refund_jobs SET state='CONFIRMED' WHERE order_id=$1",[o.id]);outcome='REFUNDED';
-      }else outcome='REFUND_REVIEW'; // admin/partial refund handling in next P0 step
+      // Manual refunds must carry the signed command reference. Legacy automatic events
+      // have no reference; match only one pending automatic command, never a manual job.
+      const {rows:jobs}=await c.query<{reference:string;amount_satang:number;state:string}>(`SELECT reference,amount_satang,state FROM payment_refund_jobs
+        WHERE order_id=$1 AND state='PENDING' AND (($2::text IS NOT NULL AND reference=$2) OR
+          ($2::text IS NULL AND requested_by IS NULL AND amount_satang=$3)) FOR UPDATE`,[o.id,e.reference??null,e.amount_satang]);
+      const job=jobs.length===1?jobs[0]:undefined;
+      const cumulative=o.refunded_satang+e.amount_satang;
+      if(job && ['EXPIRED','FAILED','COMPLETED','NEEDS_REVIEW'].includes(o.status) && e.amount_satang===job.amount_satang &&
+         cumulative<=o.paid_satang && cumulative<=o.total_satang){
+        await c.query('UPDATE orders SET refunded_satang=$2,updated_at=now() WHERE id=$1',[o.id,cumulative]);
+        await c.query("UPDATE payment_refund_jobs SET state='CONFIRMED' WHERE reference=$1",[job.reference]);
+        if(cumulative===o.paid_satang){
+          // Fulfilled items are not returned to stock. Automatic failure/expiry already released their reservation.
+          await transition(c,o,'REFUNDED','provider confirmed full refund',e.event_id);outcome='REFUNDED';
+        }else outcome='PARTIAL_REFUND';
+      }else outcome='REFUND_REVIEW';
     }
     await c.query('UPDATE payment_events SET outcome=$2 WHERE event_id=$1',[e.event_id,outcome]);
     await c.query('COMMIT');return {outcome,duplicate:false};

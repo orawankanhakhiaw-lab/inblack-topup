@@ -8,6 +8,7 @@ import { registerErrorHandling } from './http/problem.js';
 import { registerProductRoutes } from './routes/products.js';
 import { registerOrderRoutes } from './routes/orders.js';
 import { registerPaymentWebhook } from './routes/payment-webhook.js';
+import { registerAdminRoutes } from './routes/admin.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
@@ -61,6 +62,7 @@ registerErrorHandling(app);
 registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
+registerAdminRoutes(app, db);
 registerPaymentWebhook(app, db, config.paymentWebhookSecret);
 
 async function shutdown(signal: string) {
