@@ -8,7 +8,7 @@ export interface PaymentEvent {
   event_id: string; order_id: string; type: 'payment.succeeded' | 'payment.failed' | 'payment.refunded';
   amount_satang: number; currency: 'THB'; occurred_at: string;
 }
-interface Order {
+export interface Order {
   id: string; email: string; status: OrderStatus; voucher_code: string | null;
   total_satang: number; paid_satang: number; refunded_satang: number; expires_at: Date;
 }
@@ -36,7 +36,7 @@ async function lockReservation(c: PoolClient,o: Order) {
     await c.query('SELECT id FROM products WHERE id=$1 FOR UPDATE',[i.product_id]);
   return {items,voucher};
 }
-async function release(c:PoolClient,o:Order) {
+export async function release(c:PoolClient,o:Order) {
   const {items,voucher}=await lockReservation(c,o);
   if(voucher?.max_uses!=null) await c.query('UPDATE vouchers SET used_count=used_count-1 WHERE code=$1',[o.voucher_code]);
   for(const i of items) if(i.stock!==null)
@@ -121,9 +121,9 @@ export async function processPayment(db:Pool,e:PaymentEvent):Promise<{outcome:st
       }
     }else {
       const job=(await c.query<{amount_satang:number;state:string}>('SELECT amount_satang,state FROM payment_refund_jobs WHERE order_id=$1 FOR UPDATE',[o.id])).rows[0];
-      if(job?.state==='PENDING' && o.status==='EXPIRED' && e.amount_satang===job.amount_satang && e.amount_satang===o.paid_satang && o.refunded_satang===0){
+      if(job?.state==='PENDING' && ['EXPIRED','FAILED'].includes(o.status) && e.amount_satang===job.amount_satang && e.amount_satang===o.paid_satang && o.refunded_satang===0){
         await c.query('UPDATE orders SET refunded_satang=$2 WHERE id=$1',[o.id,e.amount_satang]);
-        await transition(c,o,'REFUNDED','provider confirmed automatic late-payment refund',e.event_id);
+        await transition(c,o,'REFUNDED','provider confirmed automatic refund',e.event_id);
         await c.query("UPDATE payment_refund_jobs SET state='CONFIRMED' WHERE order_id=$1",[o.id]);outcome='REFUNDED';
       }else outcome='REFUND_REVIEW'; // admin/partial refund handling in next P0 step
     }

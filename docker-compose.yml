@@ -59,6 +59,33 @@ services:
       redis: { condition: service_healthy }
     restart: unless-stopped
 
+  worker:
+    build: ./apps/api
+    command: ["node", "dist/worker.js"]
+    environment:
+      <<: *api-env
+      INSTANCE_NAME: worker
+      MOCK_GAME_URL: http://mock-game:3000
+      WORKER_FULFILLMENT_ENABLED: ${WORKER_FULFILLMENT_ENABLED:-true}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  mock-game:
+    build: ./apps/mock-game
+    environment:
+      <<: *api-env
+      FAIL_RATE: ${FAIL_RATE:-0}
+      TIMEOUT_RATE: ${TIMEOUT_RATE:-0}
+      SUCCESS_BUT_TIMEOUT_RATE: ${SUCCESS_BUT_TIMEOUT_RATE:-0}
+      LATENCY_MS: ${LATENCY_MS:-0}
+    ports:
+      - "8082:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
   mock-pay:
     build: ./apps/mock-pay
     environment:

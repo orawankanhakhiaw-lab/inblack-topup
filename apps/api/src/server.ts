@@ -8,7 +8,6 @@ import { registerErrorHandling } from './http/problem.js';
 import { registerProductRoutes } from './routes/products.js';
 import { registerOrderRoutes } from './routes/orders.js';
 import { registerPaymentWebhook } from './routes/payment-webhook.js';
-import { startPaymentBackground } from './payments/background.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
@@ -63,11 +62,9 @@ registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
 registerPaymentWebhook(app, db, config.paymentWebhookSecret);
-let stopBackground: (() => Promise<void>) | undefined;
 
 async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');
-  await stopBackground?.();
   await app.close();
   await db.end();
   redis.disconnect();
@@ -81,5 +78,3 @@ await runMigrations(db, app.log);
 await runSeed(db, app.log); // ใส่สินค้า/โค้ดส่วนลดตั้งต้น (ถ้ามีอยู่แล้วจะไม่แตะ)
 
 await app.listen({ host: '0.0.0.0', port: config.port });
-
-stopBackground = startPaymentBackground(db, config.mockPayUrl, config.paymentWebhookSecret, app.log);

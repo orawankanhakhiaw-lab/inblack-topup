@@ -88,7 +88,7 @@ const server=createServer(async(req,res)=>{
   if(req.method==='POST'&&u.pathname==='/refunds'){
    if(!authorized(req))return send(res,401,{error:'unauthorized'});
    const {order_id,amount_satang,reference}=JSON.parse(await read(req));
-   if(!valid(order_id,amount_satang)||amount_satang<=0||reference!=='late:'+order_id)return send(res,400,{error:'invalid refund'});
+   if(!valid(order_id,amount_satang)||amount_satang<=0||!['late:'+order_id,'fulfillment:'+order_id].includes(reference))return send(res,400,{error:'invalid refund'});
    return send(res,202,{event_id:await createEvent(order_id,amount_satang,'payment.refunded',reference,1,0)});
   }
   if(req.method==='GET'&&u.pathname==='/settlement.csv'){

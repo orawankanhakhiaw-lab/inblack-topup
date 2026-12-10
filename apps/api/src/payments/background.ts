@@ -1,8 +1,7 @@
 import type { Pool } from 'pg';
-import type { FastifyBaseLogger } from 'fastify';
 import { expireOne } from './process-payment.js';
 
-export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,log:FastifyBaseLogger){
+export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,log:{error:(obj:object,msg:string)=>void}){
   let running=false;
   let pending:Promise<void>|undefined;
   async function tick(){
