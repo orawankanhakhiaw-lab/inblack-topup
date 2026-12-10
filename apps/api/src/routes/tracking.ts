@@ -23,7 +23,7 @@ export function registerTrackingRoutes(app:FastifyInstance,db:Pool,redis:Trackin
  app.get<{Params:{id:string}}>('/api/v1/orders/:id',async(req,reply)=>{
   reply.header('Cache-Control','no-store');
   const id=normalizeOrderId(req.params.id);
-  await authorizeOrder(db,redis,id,req.headers.authorization);
+  await authorizeOrder(db,redis,id,req.headers.authorization,req.headers.cookie);
   const view=await readOrderView(db,id);
   if(!view)throw notFound();
   return view;

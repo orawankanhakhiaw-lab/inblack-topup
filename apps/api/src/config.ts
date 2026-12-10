@@ -19,5 +19,9 @@ export const config = {
   mockGameUrl: process.env.MOCK_GAME_URL ?? 'http://mock-game:3000',
   fulfillmentEnabled: process.env.WORKER_FULFILLMENT_ENABLED !== 'false',
   mockPayUrl: process.env.MOCK_PAY_URL ?? 'http://mock-pay:3000',
+  otpSecret: process.env.OTP_SECRET ?? 'local-demo-otp-secret-change-before-real-use',
+  customerOrigin: process.env.CUSTOMER_ORIGIN ?? 'http://localhost:8080',
+  smtpHost: process.env.SMTP_HOST ?? 'mailpit',
+  smtpPort: Number(process.env.SMTP_PORT ?? 1025),
   logLevel: process.env.LOG_LEVEL ?? 'info',
 } as const;

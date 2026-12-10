@@ -86,3 +86,8 @@
   จาก live stack 20 ตัวอย่าง (รวม SSE status frame, payment/refund, guest tracking) ผ่านทั้งหมด
   โดยใช้ PG16/Redis7/Nginx 1.27.5 และ compiled app จาก checkpoint P1.4 ในฐานข้อมูลชั่วคราวแยก.
   ไม่ใช่ exhaustive contract/CI suite; ไม่เปลี่ยน runtime หรือข้อมูลบนเครื่องผู้พัฒนา.
+
+### 2026-12-10 P2.1 — Customer OTP / My Orders
+- ChatGPT built migration 010, OTP HMAC/expiry/lock/resend/atomic consumption, customer cookie + CSRF, owner-only order list/detail/SSE, responsive My Orders UI, E2E script and docs against 8afa53b.
+- Local API typecheck/build, 96 tests, Next build, dedicated two-API PG16/Redis7/Nginx/Chromium integration passed. SMTP sink compatible with Mailpit read API, not real Mailpit image; Windows verification pending. Existing guest storefront checkout/refund regression passed.
+- No production deployment or external email delivery. Developer approved moving subsequent work earlier when checkpoints pass.

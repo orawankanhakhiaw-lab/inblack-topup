@@ -2,10 +2,10 @@ openapi: 3.0.3
 info:
   title: InBlack Top-Up API
   version: 0.1.0
-  description: As implemented at 4f3f676. Development only. All amounts integer satang. API errors use
+  description: P2.1 implementation. Development only. All amounts integer satang. API errors use
     application/problem+json; Nginx infrastructure errors may be HTML. Local simulator endpoints use their
     own server URLs and JSON error shape. Direct simulator /healthz returns {status:ok}; mock-pay / aliases
-    GET /checkout. No OTP/My Orders/metrics/report endpoints implemented.
+    GET /checkout. No metrics/report endpoints implemented.
 servers:
 - url: http://localhost:8080
   description: Nginx local development
@@ -14,6 +14,7 @@ tags:
 - name: Catalog
 - name: Orders
 - name: Tracking
+- name: Customer
 - name: Payments
 - name: Admin
 - name: Simulators
@@ -298,7 +299,7 @@ paths:
       operationId: orderDetail
       tags:
       - Tracking
-      summary: Read masked order with guest/admin Bearer
+      summary: Read masked order with guest/admin Bearer or owner cookie
       responses:
         '200':
           description: Masked detail (no currency field)
@@ -334,6 +335,7 @@ paths:
           minLength: 1
       security:
       - BearerToken: []
+      - CustomerCookie: []
   /api/v1/orders/{id}/events:
     get:
       operationId: streamOrderEvents
@@ -411,6 +413,7 @@ paths:
           pattern: ^[0-9]{1,10}$
       security:
       - BearerToken: []
+      - CustomerCookie: []
       description: Use fetch streaming with Authorization and Last-Event-ID. Deduplicate by seq; no query
         token. Redis wakeups and 500ms durable fallback. Partial refunds are not status events.
   /api/v1/webhooks/payment:
@@ -850,12 +853,330 @@ paths:
       servers:
       - url: http://localhost:8082
         description: Local development simulator only
+  /api/v1/auth/otp/request:
+    post:
+      operationId: requestCustomerOtp
+      tags:
+      - Customer
+      summary: Send six-digit OTP to local SMTP
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - sent
+                - expires_in
+                properties:
+                  sent: &id002
+                    type: boolean
+                  expires_in: &id001
+                    type: integer
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Origin or CSRF rejected
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited; Retry-After seconds
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema: *id001
+        '500':
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Authentication unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema: &id003
+          type: string
+        description: Exact configured customer origin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email: &id004
+                  type: string
+                  maxLength: 254
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: verifyCustomerOtp
+      tags:
+      - Customer
+      summary: Consume OTP and issue customer session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - authenticated
+                properties:
+                  authenticated: *id002
+          headers:
+            Set-Cookie:
+              schema: *id003
+              description: HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Invalid OTP or unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Origin or CSRF rejected
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited; Retry-After seconds
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema: *id001
+        '500':
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Authentication unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema: *id003
+        description: Exact configured customer origin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - code
+              properties:
+                email: *id004
+                code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+  /api/v1/auth/session:
+    get:
+      operationId: getCustomerSession
+      tags:
+      - Customer
+      summary: Read session metadata and CSRF token
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - email
+                - expires_at
+                - csrf_token
+                properties:
+                  email: *id004
+                  expires_at:
+                    type: string
+                    format: date-time
+                  csrf_token: *id003
+        '401':
+          description: Invalid OTP or unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - CustomerCookie: []
+  /api/v1/auth/logout:
+    post:
+      operationId: logoutCustomer
+      tags:
+      - Customer
+      summary: Revoke customer session and expire cookie
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - authenticated
+                properties:
+                  authenticated: *id002
+          headers:
+            Set-Cookie:
+              schema: *id003
+              description: Expired customer cookie
+        '401':
+          description: Invalid OTP or unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Origin or CSRF rejected
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - CustomerCookie: []
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema: *id003
+        description: Exact configured customer origin
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id003
+  /api/v1/my-orders:
+    get:
+      operationId: listMyOrders
+      tags:
+      - Customer
+      summary: List verified customer orders by current/past tab
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - orders
+                - page
+                - has_more
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - order_id
+                      - status
+                      - total_satang
+                      - created_at
+                      - badge
+                      properties:
+                        order_id: *id003
+                        status: *id003
+                        total_satang: *id001
+                        created_at:
+                          type: string
+                          format: date-time
+                        badge: *id003
+                  page: *id001
+                  has_more: *id002
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Invalid OTP or unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - CustomerCookie: []
+      parameters:
+      - name: tab
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - current
+          - past
+      - name: page
+        in: query
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,3}$
+          default: '1'
 components:
   securitySchemes:
     BearerToken:
       type: http
       scheme: bearer
       description: Opaque trk_ capability or admin session, not JWT
+    CustomerCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-inblack_customer
     PaymentSignature:
       type: apiKey
       in: header

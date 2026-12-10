@@ -3,7 +3,7 @@ import {useEffect,useState,useRef,type FormEvent} from 'react';
 import {json,post,message,validOrderId,validEmail,money,labels,type Order,type StatusEvent} from '../store';
 
 // SSE uses fetch to keep the bearer token out of the URL. Sequence advances only on complete frames.
-export function Tracking({initialId='',initialEmail='',auto=false}:{initialId?:string;initialEmail?:string;auto?:boolean}){
+export function Tracking({initialId='',initialEmail='',auto=false,sessionMode=false}:{initialId?:string;initialEmail?:string;auto?:boolean;sessionMode?:boolean}){
  const [id,setId]=useState(initialId),[email,setEmail]=useState(initialEmail);
  const [order,setOrder]=useState<Order|null>(null),[events,setEvents]=useState<StatusEvent[]>([]);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[connection,setConnection]=useState(''),[revision,setRevision]=useState(0);
@@ -20,13 +20,17 @@ export function Tracking({initialId='',initialEmail='',auto=false}:{initialId?:s
   }catch(e){if(!ac.signal.aborted)setError(message(e));}
   finally{if(!ac.signal.aborted)setBusy(false);}
  }
- useEffect(()=>{if(auto)void lookup(initialId,initialEmail);return()=>request.current?.abort();},[initialId,initialEmail,auto]);
+ useEffect(()=>{if(sessionMode){
+  const ac=new AbortController();request.current=ac;
+  json<Order>('/api/v1/orders/'+encodeURIComponent(initialId),{signal:ac.signal}).then(r=>{if(!ac.signal.aborted){setOrder(r);setEvents(r.events);}}).catch(e=>{if(!ac.signal.aborted)setError(message(e));});
+ }else if(auto)void lookup(initialId,initialEmail);
+ return()=>request.current?.abort();},[initialId,initialEmail,auto,sessionMode]);
  useEffect(()=>{
   if(!order)return;
   const ac=new AbortController();let cursor=order.events.at(-1)?.seq??0;
-  const deadline=Date.now()+order.expires_in*1000;
+  const deadline=sessionMode?Infinity:Date.now()+order.expires_in*1000;
   let delay=1000;
-  const headers=()=>({Authorization:'Bearer '+order.tracking_token,'Last-Event-ID':String(cursor)});
+  const headers=():Record<string,string>=>({'Last-Event-ID':String(cursor),...sessionMode?{}:{Authorization:'Bearer '+order.tracking_token}});
   const pause=(ms:number)=>new Promise<void>(resolve=>{const timer=setTimeout(done,ms);function done(){clearTimeout(timer);ac.signal.removeEventListener('abort',done);resolve();}ac.signal.addEventListener('abort',done,{once:true});});
   async function stream(){
    while(!ac.signal.aborted&&Date.now()<deadline){
@@ -59,16 +63,16 @@ export function Tracking({initialId='',initialEmail='',auto=false}:{initialId?:s
    if(!ac.signal.aborted)setConnection('สิทธิ์หมดอายุ กรุณาค้นหาใหม่');
   }
   void stream();return()=>ac.abort();
- },[order,revision]);
+ },[order,revision,sessionMode]);
  const badge=events.at(-1)?.badge??order?.badge;
  function submit(e:FormEvent){e.preventDefault();void lookup(id,email);}
  return <section className="panel tracking" aria-labelledby="tracking-title">
-  <h2 id="tracking-title">ติดตามออเดอร์</h2><p className="muted">ใช้เลขออเดอร์และอีเมลเดียวกับที่สั่งซื้อ</p>
+  <h2 id="tracking-title">ติดตามออเดอร์</h2>{!sessionMode&&<><p className="muted">ใช้เลขออเดอร์และอีเมลเดียวกับที่สั่งซื้อ</p>
   <form onSubmit={submit} className="form-grid">
    <label>เลขออเดอร์<input required value={id} onChange={e=>setId(e.target.value)} placeholder="ORD-XXXXXXXXXXXXX-CCC" aria-describedby="track-error"/></label>
    <label>อีเมล<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} aria-describedby="track-error"/></label>
    <button disabled={busy} type="submit">{busy?'กำลังค้นหา…':'ค้นหาออเดอร์'}</button>
-  </form><p id="track-error" role="alert" className="error">{error}</p>
+  </form></>}<p id="track-error" role="alert" className="error">{error}</p>
   {order&&<div className="order-view"><div className="sectionHeading"><strong className="order-id">{order.order_id}</strong><span className="badge" aria-live="polite" data-testid="order-status">{labels[badge??'']??badge}</span></div>
    <p className="muted" aria-live="polite">{connection}</p><p>{order.email} · UID {order.game_uid} · {money(order.total_satang)}</p>
    <ol className="timeline" aria-label="ประวัติสถานะ">{events.map(e=><li key={e.seq}><strong>{labels[e.badge]??e.badge}</strong><time dateTime={e.created_at}>{new Date(e.created_at).toLocaleString('th-TH')}</time></li>)}</ol>

@@ -22,7 +22,7 @@ flowchart TD
     M["Mailpit SMTP/UI (smoke only)"]
 ```
 
-Nginx round-robin shared upstream zone, one-second connect timeout, passive failover; recreate proxy after upstream container recreation to refresh DNS. Provider schemas share PostgreSQL development server, not isolated credentials. Mailpit is a standalone SMTP sink, not yet connected to customer OTP/notifications. Redis is ephemeral capability/rate-limit and notification infrastructure; not the durable money/stock queue.
+Nginx round-robin shared upstream zone, one-second connect timeout, passive failover; recreate proxy after upstream container recreation to refresh DNS. Provider schemas share PostgreSQL development server, not isolated credentials. Mailpit captures customer OTP email from both API replicas; it is a local development sink, not real external delivery. Redis is ephemeral capability/rate-limit and notification infrastructure; not the durable money/stock queue.
 
 ## Persistence / invariants
 - Migrations 001–009 run under advisory lock, checksum guards; seed INSERT ON CONFLICT DO NOTHING avoids resetting stock.
@@ -92,3 +92,7 @@ Actual recovery for NEEDS_REVIEW is limited; no operator retry/resolve endpoint 
 
 ## Failure handling
 See [RUNBOOK](RUNBOOK.md), [ADR index](docs/adr/README.md). Readiness requires PostgreSQL and Redis, liveness only process; no production HA or distributed exactly-once guarantee. CSP requires dynamic SSR with nonce, which trades ISR for security at current milestone. No TLS, external deployment, automatic reconciliation/metrics/traces yet.
+
+## P2.1 customer authentication
+
+PostgreSQL customer_otp row locked per normalized email: keyed OTP digest, expiration, resend cooldown and persistent failure/lock state. Successful verification atomically consumes the code and creates a hashed 24-hour customer session. Redis IP quotas fail closed for OTP operations. Cookie is host-only, HttpOnly, Secure, SameSite=Strict. Exact Origin for POST and session-bound CSRF token for logout; owner-only list and detail/SSE access, admin/guest bearer remains independent. List polls every 3s; selected timeline uses existing durable SSE. SMTP errors are redacted; request retry after cooldown. Expired auth rows are retained until maintenance; do not deploy this demo to production.

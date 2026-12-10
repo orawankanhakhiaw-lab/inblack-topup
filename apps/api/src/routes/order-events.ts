@@ -24,7 +24,7 @@ export function registerOrderEventRoutes(app:FastifyInstance,db:Pool,redis:Track
  app.get<{Params:{id:string}}>('/api/v1/orders/:id/events',async(req,reply)=>{
   reply.header('Cache-Control','no-store');
   const id=normalizeOrderId(req.params.id),auth=req.headers.authorization;
-  await authorizeOrder(db,redis,id,auth);
+  await authorizeOrder(db,redis,id,auth,req.headers.cookie);
   let cursor=parseLastEventId(req.headers['last-event-id']);
   const latest=await latestSequence(db,id);
   if(latest===null)throw notFound();
@@ -42,10 +42,10 @@ export function registerOrderEventRoutes(app:FastifyInstance,db:Pool,redis:Track
    let heartbeat=Date.now();
    while(!raw.destroyed&&!raw.writableEnded){
     // Recheck on every pass: expired/revoked guest or admin grants stop streaming.
-    await authorizeOrder(db,redis,id,auth);
+    await authorizeOrder(db,redis,id,auth,req.headers.cookie);
     const rows=await replayEvents(db,id,cursor);
     if(rows.length){
-     await authorizeOrder(db,redis,id,auth);
+     await authorizeOrder(db,redis,id,auth,req.headers.cookie);
      for(const e of rows){
       if(!await write(raw,encodeEvent(e)))return;
       cursor=e.seq;

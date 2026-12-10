@@ -6,6 +6,10 @@ x-api-env: &api-env
   DATABASE_URL: postgres://${POSTGRES_USER:-inblack}:${POSTGRES_PASSWORD:-inblack_dev_password}@postgres:5432/${POSTGRES_DB:-inblack}
   REDIS_URL: redis://redis:6379
   ORDER_TTL_SECONDS: ${ORDER_TTL_SECONDS:-900}
+  OTP_SECRET: ${OTP_SECRET:-local-demo-otp-secret-change-before-real-use}
+  CUSTOMER_ORIGIN: ${CUSTOMER_ORIGIN:-http://localhost:${PROXY_HOST_PORT:-8080}}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
   MOCK_PAY_URL: http://mock-pay:3000
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_test_inblackm_2026}
 

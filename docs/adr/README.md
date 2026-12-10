@@ -12,5 +12,6 @@ Historical ADRs are preserved; later records supersede earlier future-work state
 | [007](007-guest-tracking-access.md) | Guest capability and rate limits | Authorization |
 | [008](008-realtime-durable-replay.md) | Durable replay + Redis wakeup | Real-time across replicas |
 | [009](009-nonce-csp-local-demo.md) | CSP nonce, safe logs, local ports | Security |
+| [010](010-customer-otp-sessions.md) | Durable OTP locks and customer cookies | Customer auth |
 
 Sequence gap 003 is historical; no record backdated. ADR 004 description of expiry running in API is superseded by 005 (worker); ADR 005 future admin partial refunds superseded by 006; ADR 007 future SSE by 008; ADR 008 future frontend by P1.3; security decisions by 009.

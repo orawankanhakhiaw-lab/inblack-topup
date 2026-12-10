@@ -1,3 +1,4 @@
+import {customerSession} from '../customer/session.js';
 import {createHash,randomBytes,randomInt} from 'node:crypto';
 import type {Pool} from 'pg';
 import type {Redis} from 'ioredis';
@@ -54,8 +55,14 @@ export async function issueTrackingToken(redis:TrackingRedis,id:string){
 }
 // Used by GET now and reusable for SSE. Authorization is scoped to an exact order.
 // An admin uses the existing active, non-expired DB session, independent of guest tokens.
-export async function authorizeOrder(db:Pool,redis:TrackingRedis,id:string,header:unknown):Promise<void>{
- if(!isValidOrderId(id)||typeof header!=='string')throw notFound();
+export async function authorizeOrder(db:Pool,redis:TrackingRedis,id:string,header:unknown,cookie?:unknown):Promise<void>{
+ if(!isValidOrderId(id))throw notFound();
+ if(header===undefined){
+  const s=await customerSession(db,cookie);
+  if(!s||!(await db.query('SELECT 1 FROM orders WHERE id=$1 AND email=$2',[id,s.email])).rowCount)throw notFound();
+  return;
+ }
+ if(typeof header!=='string')throw notFound();
  if(/^Bearer trk_[0-9a-f]{64}$/.test(header)){
   let permitted:string|null;
   try{permitted=await redis.get(trackingTokenKey(header.slice(7)));}catch{throw unavailable();}

@@ -1,3 +1,4 @@
+import {registerCustomerRoutes} from './routes/customer.js';
 import Fastify from 'fastify';
 import pg from 'pg';
 import { Redis } from 'ioredis';
@@ -73,6 +74,7 @@ registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
 registerTrackingRoutes(app, db, redis);
+registerCustomerRoutes(app,db,redis);
 const eventHub = new OrderEventHub(redis, app.log);
 registerOrderEventRoutes(app, db, redis, eventHub, config.instanceName);
 registerAdminRoutes(app, db);

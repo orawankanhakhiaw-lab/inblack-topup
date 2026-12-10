@@ -73,3 +73,7 @@ If mismatch, inspect payment_events outcome, pending refund jobs, provider deliv
 
 ## Test safety / data recovery
 Regression scripts may TRUNCATE disposable test tables on success; require explicit env confirmation and verify empty baseline. On failure inspect order/ledger first; don't blindly truncate. For fresh project, use isolated project name/host ports per [P0.5](docs/P0-compose-test.md); don't docker compose down -v against existing data. Normal shutdown preserves volumes. For an actual DB incident take verified backup before remediation; no automated backup/restore or DR guarantee implemented.
+
+## Customer OTP troubleshooting (P2.1)
+
+Open http://localhost:8080/my-orders and http://localhost:8025. Check Mailpit health and both API replicas; use exact CUSTOMER_ORIGIN and localhost, not an IP alias. 429 includes Retry-After (60-second resend, 15-minute lock after five failures; IP quotas). 503 means auth/SMTP dependency unavailable. No OTP/session value in logs; do not print digest, cookie, or CSRF token. Never manually clear failure state for a real user. Local email inbox is test-only; no external SMTP claimed. See [test](docs/P2-otp-test.md).

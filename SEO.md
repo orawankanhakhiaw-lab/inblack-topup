@@ -16,7 +16,8 @@ Current local demo at 4f3f676; not a public deployment. The following is an hone
 | SSG/ISR | not implemented; nonce CSP requires dynamic document render in current design |
 | Per-product unique metadata, canonical, JSON-LD Product+Offer, dynamic OG | not implemented |
 | sitemap.xml / robots.txt | not implemented; exclude tracking/admin/my-orders when added |
-| My Orders / Admin private pages | not implemented; future noindex + auth (robots rules are not security) |
+| My Orders | /my-orders noindex,nofollow, no-store, authenticated API; cookie not in URL |
+| Admin private pages | not implemented; future noindex + auth (robots rules are not security) |
 
 ## Reproduce checks on running development stack
 ```powershell
