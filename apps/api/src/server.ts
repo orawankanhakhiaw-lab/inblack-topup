@@ -1,5 +1,6 @@
 import {registerCustomerRoutes} from './routes/customer.js';
 import Fastify from 'fastify';
+import {registerMetrics} from './observability/metrics.js';
 import pg from 'pg';
 import { Redis } from 'ioredis';
 import { config } from './config.js';
@@ -37,6 +38,7 @@ const redis = new Redis(config.redisUrl, {
 redis.on('error', (err) => app.log.warn({ err }, 'redis error'));
 
 registerSecurity(app);
+registerMetrics(app,db,config.instanceName);
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([

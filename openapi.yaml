@@ -2,10 +2,10 @@ openapi: 3.0.3
 info:
   title: InBlack Top-Up API
   version: 0.1.0
-  description: P2.1 implementation. Development only. All amounts integer satang. API errors use
+  description: P2.2 implementation. Development only. All amounts integer satang. API errors use
     application/problem+json; Nginx infrastructure errors may be HTML. Local simulator endpoints use their
     own server URLs and JSON error shape. Direct simulator /healthz returns {status:ok}; mock-pay / aliases
-    GET /checkout. No metrics/report endpoints implemented.
+    GET /checkout. No report endpoint implemented.
 servers:
 - url: http://localhost:8080
   description: Nginx local development
@@ -19,6 +19,26 @@ tags:
 - name: Admin
 - name: Simulators
 paths:
+  /metrics:
+    get:
+      operationId: prometheusMetrics
+      tags:
+      - System
+      summary: Prometheus request histogram and shared database gauges
+      description: Round-robin manual inspection. Scrape direct fixed replica targets or Nginx aliases /metrics/api-1 and /metrics/api-2 for stable process identity. Shared database gauges are not additive across replicas.
+      responses:
+        '200':
+          description: Prometheus text exposition version 0.0.4
+          content:
+            'text/plain':
+              schema:
+                type: string
+        '503':
+          description: Database snapshot unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /healthz:
     get:
       operationId: health

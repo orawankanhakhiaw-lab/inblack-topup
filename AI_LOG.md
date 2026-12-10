@@ -91,3 +91,7 @@
 - ChatGPT built migration 010, OTP HMAC/expiry/lock/resend/atomic consumption, customer cookie + CSRF, owner-only order list/detail/SSE, responsive My Orders UI, E2E script and docs against 8afa53b.
 - Local API typecheck/build, 96 tests, Next build, dedicated two-API PG16/Redis7/Nginx/Chromium integration passed. SMTP sink compatible with Mailpit read API, not real Mailpit image; Windows verification pending. Existing guest storefront checkout/refund regression passed.
 - No production deployment or external email delivery. Developer approved moving subsequent work earlier when checkpoints pass.
+
+### 2026-12-10 P2.2 — Prometheus metrics
+- P2.1 Windows actual Mailpit/Playwright all passed, commit 7619e7e pushed and clean. ChatGPT added bounded per-replica request histograms and PostgreSQL shared gauges, deterministic proxy scrape paths, read-only smoke and docs. No schema/data mutation in metrics.
+- Local 100 tests, TypeScript and actual PostgreSQL/two Fastify HTTP instances with synthetic nonzero fixture + empty baseline, test proxy; no Docker/Nginx execution claimed for this checkpoint. Windows validation required.

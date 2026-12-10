@@ -91,8 +91,12 @@ One Redis subscriber per API, one worker LISTEN bridge, no durable event in Redi
 Actual recovery for NEEDS_REVIEW is limited; no operator retry/resolve endpoint yet. Every transition appends actor/reason/time internally; public event exposes only seq/status/badge/created_at. Partial refunds don't emit new status.
 
 ## Failure handling
-See [RUNBOOK](RUNBOOK.md), [ADR index](docs/adr/README.md). Readiness requires PostgreSQL and Redis, liveness only process; no production HA or distributed exactly-once guarantee. CSP requires dynamic SSR with nonce, which trades ISR for security at current milestone. No TLS, external deployment, automatic reconciliation/metrics/traces yet.
+See [RUNBOOK](RUNBOOK.md), [ADR index](docs/adr/README.md). Readiness requires PostgreSQL and Redis, liveness only process; no production HA or distributed exactly-once guarantee. CSP requires dynamic SSR with nonce, which trades ISR for security at current milestone. No TLS, external deployment, automatic reconciliation/distributed traces yet.
 
 ## P2.1 customer authentication
 
 PostgreSQL customer_otp row locked per normalized email: keyed OTP digest, expiration, resend cooldown and persistent failure/lock state. Successful verification atomically consumes the code and creates a hashed 24-hour customer session. Redis IP quotas fail closed for OTP operations. Cookie is host-only, HttpOnly, Secure, SameSite=Strict. Exact Origin for POST and session-bound CSRF token for logout; owner-only list and detail/SSE access, admin/guest bearer remains independent. List polls every 3s; selected timeline uses existing durable SSE. SMTP errors are redacted; request retry after cooldown. Expired auth rows are retained until maintenance; do not deploy this demo to production.
+
+## P2.2 metrics
+
+The API exposes Prometheus text at /metrics. Per-replica completed request histograms use bounded route templates, methods and statuses; SSE and scrape requests excluded. A single SQL statement reads shared orders by status, outstanding queues, line-job state, retained retry intents and DLQ. Shared gauges must not be summed across replicas. Fixed Nginx aliases /metrics/api-1 and /metrics/api-2 permit stable scrape identity; scrape direct internal service targets in Prometheus. Database errors produce 503; no fabricated values. See [metrics test](docs/P2-metrics-test.md). Distributed trace propagation and dashboard remain separate work.

@@ -87,6 +87,7 @@ API baseline 94 unit tests à¸œà¹ˆà¸²à¸™à¸à¸±à¹ˆà¸‡à�
 | Playwright checkout/refund | [P1.3](docs/P1-storefront-test.md) |
 | Headers / logs / CSP | [P1.4](docs/P1-security-test.md) |
 | OTP / My Orders / cookie + CSRF | [P2.1](docs/P2-otp-test.md) |
+| Prometheus metrics (read-only) | [P2.2](docs/P2-metrics-test.md) |
 
 à¸«à¸¥à¸±à¸à¸à¸²à¸™: 500 requests â†’ 100 orders/400 OUT_OF_STOCK; 20 same key â†’ 1 order; SAVE10 30 requests â†’ 10 accepted; refund concurrent pending balance; timeout after game success à¹„à¸¡à¹ˆà¸¡à¸µ POST à¸‹à¹‰à¸³; P1.2 Windows SSE 72/67ms, Redis-down 464ms; P1.4 Windows SSE 44ms; E2E 320px/noindex/checkout/refund à¹à¸¥à¸° CSP pass. Clean Compose test à¸œà¹ˆà¸²à¸™; Windows host port 18080 concurrency à¹€à¸„à¸¢ ECONNRESET à¸ªà¸­à¸‡à¸„à¸£à¸±à¹‰à¸‡ (à¸ªà¸²à¹€à¸«à¸•à¸¸à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¢à¸·à¸™à¸¢à¸±à¸™), same test à¹ƒà¸™ Docker network à¸œà¹ˆà¸²à¸™. à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ benchmark/SLA production.
 
@@ -106,7 +107,8 @@ API baseline 94 unit tests à¸œà¹ˆà¸²à¸™à¸à¸±à¹ˆà¸‡à�
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
 | Admin UI/list/filter/audit read/manual reconciliation | Not implemented; login/refund API only |
 | Reconciliation report | Not implemented; read-only diagnostic queries in RUNBOOK, provider CSV available |
-| Prometheus /metrics, Jaeger, GitHub Actions and complete contract suite | Not implemented; manual tests/scripts available |
+| Prometheus /metrics | Implemented + tested on Windows with both API replicas |
+| Jaeger, GitHub Actions and complete contract suite | Not implemented; manual tests/scripts available |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | Not implemented; SSR, Thai, product routes, track noindex available |
 | Formal Lighthouse/WCAG audit, native mobile, public deploy | Not implemented; browser 320px smoke only |
 | design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |

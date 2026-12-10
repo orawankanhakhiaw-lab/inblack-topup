@@ -77,3 +77,7 @@ Regression scripts may TRUNCATE disposable test tables on success; require expli
 ## Customer OTP troubleshooting (P2.1)
 
 Open http://localhost:8080/my-orders and http://localhost:8025. Check Mailpit health and both API replicas; use exact CUSTOMER_ORIGIN and localhost, not an IP alias. 429 includes Retry-After (60-second resend, 15-minute lock after five failures; IP quotas). 503 means auth/SMTP dependency unavailable. No OTP/session value in logs; do not print digest, cookie, or CSRF token. Never manually clear failure state for a real user. Local email inbox is test-only; no external SMTP claimed. See [test](docs/P2-otp-test.md).
+
+## Prometheus metrics (P2.2)
+
+Inspect http://localhost:8080/metrics or fixed target /metrics/api-1 and /metrics/api-2. A 503 means the database snapshot could not be obtained; check readiness/PostgreSQL instead of treating missing samples as zero. For queues distinguish orders awaiting fulfillment vs refund commands; line states and DLQ are separate. Use max across replicas for shared gauges, rate and sum for histogram counters. [Smoke test and PromQL](docs/P2-metrics-test.md).
