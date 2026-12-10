@@ -81,3 +81,7 @@ Open http://localhost:8080/my-orders and http://localhost:8025. Check Mailpit he
 ## Prometheus metrics (P2.2)
 
 Inspect http://localhost:8080/metrics or fixed target /metrics/api-1 and /metrics/api-2. A 503 means the database snapshot could not be obtained; check readiness/PostgreSQL instead of treating missing samples as zero. For queues distinguish orders awaiting fulfillment vs refund commands; line states and DLQ are separate. Use max across replicas for shared gauges, rate and sum for histogram counters. [Smoke test and PromQL](docs/P2-metrics-test.md).
+
+## CI test suite (P2.3)
+
+From repository root run npm ci, then npm test. Dedicated Compose project inblack-ci-* and fixed alternate ports; existing main stack is not touched. A busy alternate port aborts before creating services. Integration suites run sequentially and reset only test database; suite removes only its own project and volumes. Failure prints service status and bounded logs. See [CI test](docs/P2-ci-test.md).

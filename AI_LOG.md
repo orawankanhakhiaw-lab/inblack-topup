@@ -95,3 +95,9 @@
 ### 2026-12-10 P2.2 — Prometheus metrics
 - P2.1 Windows actual Mailpit/Playwright all passed, commit 7619e7e pushed and clean. ChatGPT added bounded per-replica request histograms and PostgreSQL shared gauges, deterministic proxy scrape paths, read-only smoke and docs. No schema/data mutation in metrics.
 - Local 100 tests, TypeScript and actual PostgreSQL/two Fastify HTTP instances with synthetic nonzero fixture + empty baseline, test proxy; no Docker/Nginx execution claimed for this checkpoint. Windows validation required.
+
+### 2026-12-10 P2.3 — Contract and CI
+- P2.2 Windows Nginx/metrics pass, commit d763b91 pushed. ChatGPT implemented root lint/spec checks, 44 HTTP response cases across 27/27 OpenAPI operations, isolated single-command Compose test runner and GitHub Actions.
+- Local lint, OpenAPI 3.0.3 (99 response schemas), API/web typecheck, 100 unit tests and Next production build passed. Live contract cases passed using actual PostgreSQL 16, Fastify routes, Next, simulators and worker functions; local test proxy, Redis test stub, SMTP sink. This was not the full Docker CI run.
+- Detected README Thai mojibake introduced in prior Windows PowerShell replacement; restored original Thai from P2.1 patch and retained latest verified status. Next standalone host build needed explicit web root after adding root lockfile; fixed and rebuilt.
+- GitHub CI must still run green on final commit; do not claim success before observing it.

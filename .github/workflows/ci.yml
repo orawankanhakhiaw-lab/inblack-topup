@@ -1,0 +1,46 @@
+name: InBlack CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: inblack-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm ci --prefix apps/api
+          npm ci --prefix apps/web
+      - name: Lint and OpenAPI validation
+        run: |
+          npm run lint
+          npm run contract:spec
+      - name: Typecheck
+        run: |
+          npm --prefix apps/api run typecheck
+          npm --prefix apps/web run typecheck
+      - name: Unit
+        run: npm --prefix apps/api test
+      - name: Install Chromium
+        run: npm --prefix apps/web exec -- playwright install --with-deps chromium
+      - name: Integration → E2E → Build images
+        run: npm run test:stack

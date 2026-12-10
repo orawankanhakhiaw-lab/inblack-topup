@@ -9,7 +9,10 @@ if (process.env.P0_TEST_CONFIRM !== 'DISPOSABLE_DATABASE' || !dbUrl) {
   throw new Error('Set P0_TEST_CONFIRM=DISPOSABLE_DATABASE and P0_TEST_DATABASE_URL. This suite truncates test orders and keys.');
 }
 const url = new URL(dbUrl);
-if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error('Use a local disposable PostgreSQL database.');
+const local = ['localhost', '127.0.0.1', '[::1]'];
+const apiUrl = new URL(base);
+const compose = process.env.P0_TEST_NETWORK === 'compose' && url.hostname === 'postgres' && apiUrl.hostname === 'proxy';
+if (!compose && (!local.includes(url.hostname) || !local.includes(apiUrl.hostname))) throw new Error('Use a local disposable stack or explicit Compose test network.');
 const db = new pg.Pool({ connectionString: dbUrl, max: 2 });
 const run = randomUUID();
 const body = (i, sku = 'FLASH-SKIN-01', voucher, email = `${run}-${i}@example.test`) => ({

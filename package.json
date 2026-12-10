@@ -1,0 +1,19 @@
+{
+  "name": "inblack-topup-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint apps scripts eslint.config.mjs",
+    "contract:spec": "node scripts/contract.mjs --spec-only",
+    "contract:live": "node scripts/contract.mjs",
+    "test": "node scripts/test-all.mjs",
+    "test:stack": "node scripts/test-all.mjs --stack-only"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^9.39.5"
+  }
+}
