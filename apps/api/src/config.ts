@@ -12,5 +12,7 @@ export const config = {
   databaseUrl: required('DATABASE_URL'),
   redisUrl: required('REDIS_URL'),
   orderTtlSeconds: Number(process.env.ORDER_TTL_SECONDS ?? 900),
+  paymentWebhookSecret: process.env.PAYMENT_WEBHOOK_SECRET ?? 'whsec_test_inblackm_2026',
+  mockPayUrl: process.env.MOCK_PAY_URL ?? 'http://mock-pay:3000',
   logLevel: process.env.LOG_LEVEL ?? 'info',
 } as const;

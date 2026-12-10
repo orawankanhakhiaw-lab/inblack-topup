@@ -6,6 +6,7 @@ x-api-env: &api-env
   DATABASE_URL: postgres://${POSTGRES_USER:-inblack}:${POSTGRES_PASSWORD:-inblack_dev_password}@postgres:5432/${POSTGRES_DB:-inblack}
   REDIS_URL: redis://redis:6379
   ORDER_TTL_SECONDS: ${ORDER_TTL_SECONDS:-900}
+  MOCK_PAY_URL: http://mock-pay:3000
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_test_inblackm_2026}
 
 services:
@@ -56,6 +57,17 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  mock-pay:
+    build: ./apps/mock-pay
+    environment:
+      <<: *api-env
+      PAYMENT_WEBHOOK_URL: http://proxy/api/v1/webhooks/payment
+    ports:
+      - "8081:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
     restart: unless-stopped
 
   proxy:

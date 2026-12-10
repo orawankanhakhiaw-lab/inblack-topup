@@ -38,6 +38,7 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
 
 const TITLES: Record<number, string> = {
   400: 'Bad Request',
+  401: 'Unauthorized',
   404: 'Not Found',
   409: 'Conflict',
   422: 'Unprocessable Content',
