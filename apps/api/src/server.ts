@@ -9,12 +9,13 @@ import { registerProductRoutes } from './routes/products.js';
 import { registerOrderRoutes } from './routes/orders.js';
 import { registerPaymentWebhook } from './routes/payment-webhook.js';
 import { registerAdminRoutes } from './routes/admin.js';
+import { registerTrackingRoutes } from './routes/tracking.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
   logger: { level: config.logLevel }, // log เป็น JSON อัตโนมัติ
   requestIdHeader: 'x-request-id',    // รับ request_id จาก nginx เพื่อตามรอยข้าม service
-  trustProxy: true,
+  trustProxy: (_address, hop) => hop === 0, // one trusted Docker Nginx hop; API ports are not published
   // ตรวจข้อมูลเข้าแบบเข้มงวด: ไม่แปลงชนิดให้เอง ("2" ไม่ถูกแปลงเป็น 2) และไม่ลบฟิลด์เกินเงียบ ๆ
   ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
 });
@@ -24,6 +25,7 @@ db.on('error', (err) => app.log.error({ err }, 'postgres pool error'));
 
 const redis = new Redis(config.redisUrl, {
   maxRetriesPerRequest: 1,
+  commandTimeout: 1500,
   enableOfflineQueue: false, // Redis ล่ม -> ล้มเหลวทันที ไม่ค้างรอ
 });
 redis.on('error', (err) => app.log.warn({ err: err.message }, 'redis error'));
@@ -62,6 +64,7 @@ registerErrorHandling(app);
 registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
+registerTrackingRoutes(app, db, redis);
 registerAdminRoutes(app, db);
 registerPaymentWebhook(app, db, config.paymentWebhookSecret);
 

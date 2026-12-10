@@ -26,3 +26,13 @@
 - ตรวจด้วย API unit tests/typecheck/build, Web production build และฐานข้อมูล PG16 ใหม่
 - ข้อจำกัด: ยังไม่ได้รัน Docker/Nginx/Mailpit จริงในสภาพแวดล้อม AI
   จึงต้องให้ผู้พัฒนาทดสอบบน Windows ก่อนยืนยัน P0.5
+
+### 2026-12-10 การใช้ AI ใน P1.1
+- ChatGPT ช่วยอ่านโจทย์ข้อ 8.1/8.4, ออกแบบ guest capability token, uniform 404,
+  Redis sliding-window rate limiting, proxy trust boundary, masked DTO และชุดทดสอบ
+- TypeScript พบว่า trustProxy แบบ number ไม่ตรง type ของ Fastify ที่ติดตั้ง
+  จึงใช้ trust function ที่รับเฉพาะ hop แรก และทดสอบผ่าน proxy ที่เขียนทับ XFF
+- ทดสอบ 87 unit tests และ integration ด้วย PostgreSQL 16 + Redis 7.2 จริง
+  ผ่าน HTTP proxy สอง API; รอตรวจ Docker/Nginx บน Windows
+- คืน README ที่ตัวอักษรไทยเพี้ยนจากการอ่าน encoding บน PowerShell ในรอบก่อน
+  โดยรักษาผล P0.5 และข้อจำกัด ECONNRESET ตามหลักฐานเดิม
