@@ -20,8 +20,8 @@ web และ mailpit. Web เรียก API ผ่าน proxy; API ทั้
 - [x] โครง Next.js App Router และ Mailpit ใน Compose
 - [x] ยืนยัน Compose 10 services, SMTP และ clean-volume test บน Windows (P0.5); concurrency ผ่านภายใน Docker Network (Windows host port 18080 พบ ECONNRESET สองครั้ง ยังไม่ทราบสาเหตุ)
 - [x] เพิ่ม guest order tracking API, IDOR protection และ Redis rate limiting (ผ่านการทดสอบบน Windows และ push 892fea4)
-- [x] เพิ่ม SSE + Redis Pub/Sub และ replay (ผ่านการทดสอบฝั่งผู้ช่วย รอ Windows)
-- [ ] หน้า checkout/track order
+- [x] เพิ่ม SSE + Redis Pub/Sub และ replay (ผ่าน Windows normal/Redis down/recovery และ push 1d755db)
+- [x] Customer Storefront, checkout, mock payment, tracking UI (Playwright ฝั่งผู้ช่วยผ่าน; รอยืนยัน Docker/Windows)
 - [ ] OTP, Admin UI, reconciliation report, security hardening และเอกสารส่งงานฉบับเต็ม
 
 ขั้นตอนทดสอบ: [P0.5 Compose](docs/P0-compose-test.md)
@@ -29,3 +29,5 @@ web และ mailpit. Web เรียก API ผ่าน proxy; API ทั้
 ขั้นตอนทดสอบ: [P1.1 Order tracking](docs/P1-tracking-test.md)
 
 ขั้นตอนทดสอบ: [P1.2 SSE](docs/P1-sse-test.md)
+
+ขั้นตอนทดสอบ: [P1.3 Customer Storefront](docs/P1-storefront-test.md)

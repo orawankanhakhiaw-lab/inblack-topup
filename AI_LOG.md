@@ -46,3 +46,13 @@
 - สภาพแวดล้อม AI ไม่อนุญาตให้ Fastify enumerate network interfaces เมื่อ bind
   0.0.0.0 จึงรันเฉพาะ local build ที่ bind loopback; source สำหรับ Docker ไม่เปลี่ยน
 - ข้อจำกัด: ยังต้องตรวจ Docker/Nginx และผลหลัง restart Redis บน Windows
+
+### 2026-12-10 การใช้ AI ใน P1.3
+- ChatGPT ช่วยเชื่อม Next.js storefront กับ API quote/create/tracking/SSE; ใช้ราคา integer satang
+  จาก backend, stable idempotency key/body ขณะผลไม่แน่ชัด, token อยู่ใน memory เท่านั้น
+- สร้าง CSS tokens และ responsive UI ของรอบนี้เอง ยังไม่ได้ใช้ Claude Design handoff;
+  ต้องปรับให้ตรง design export ของผู้พัฒนาภายหลัง
+- Typecheck/build ผ่าน; Playwright ทดสอบจริงกับ PG16, Redis7, API สองตัว, worker และ mock providers
+  ผ่าน local HTTP proxy (ไม่ใช่ Docker/Nginx); Chromium ระบบขาด binary จึงใช้ bundled headless Chromium
+- Browser ตรวจ lost-response retry, payment duplicate, live COMPLETED/REFUNDED, checksum,
+  noindex และ 320px; ยังไม่ใช่ผล Lighthouse/WCAG audit หรือ Admin UI
