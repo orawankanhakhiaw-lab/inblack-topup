@@ -72,7 +72,7 @@ export async function createOrder(
   }
 }
 
-async function createInTransaction(
+export async function createInTransaction(
   client: PoolClient,
   input: CreateOrderInput,
   ttlSeconds: number,

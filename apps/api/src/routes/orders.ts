@@ -1,11 +1,12 @@
 // POST /api/v1/orders — สร้างออเดอร์
-// (Idempotency-Key จะเพิ่มในก้าวถัดไป)
+// บังคับ Idempotency-Key เพื่อให้ retry ไม่สร้างออเดอร์ซ้ำ
 
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { config } from '../config.js';
 import type { PaymentMethod } from '../domain/pricing.js';
-import { createOrder } from '../orders/create-order.js';
+import { createInTransaction } from '../orders/create-order.js';
+import { requireIdempotencyKey, requestHash, withIdempotency } from '../http/idempotency.js';
 import { quoteBodySchema } from './quote.js';
 
 type CreateOrderBody = {
@@ -34,18 +35,24 @@ export function registerOrderRoutes(app: FastifyInstance, db: Pool): void {
     { schema: { body: createOrderBodySchema } },
     async (request, reply) => {
       const body = request.body;
-      const order = await createOrder(
-        db,
-        {
-          email: body.email.trim().toLowerCase(), // อีเมลเก็บตัวพิมพ์เล็กเสมอ
-          gameUid: body.game_uid,
-          items: body.items,
-          ...(body.voucher_code !== undefined ? { voucherCode: body.voucher_code } : {}),
-          method: body.payment_method,
-        },
-        config.orderTtlSeconds,
-      );
-      return reply.code(201).send(order);
+      const key = requireIdempotencyKey(request.headers['idempotency-key']);
+      const result = await withIdempotency(db, 'orders.create', key, requestHash(body), request.id, async (client) => {
+        const order = await createInTransaction(
+          client,
+          {
+            email: body.email.trim().toLowerCase(), // อีเมลเก็บตัวพิมพ์เล็กเสมอ
+            gameUid: body.game_uid,
+            items: body.items,
+            ...(body.voucher_code !== undefined ? { voucherCode: body.voucher_code } : {}),
+            method: body.payment_method,
+          },
+          config.orderTtlSeconds,
+        );
+        return { status: 201, body: JSON.stringify(order) };
+      });
+      return reply.code(result.status)
+        .type(result.status >= 400 ? 'application/problem+json' : 'application/json')
+        .send(result.body);
     },
   );
 }
