@@ -10,6 +10,8 @@ import { registerOrderRoutes } from './routes/orders.js';
 import { registerPaymentWebhook } from './routes/payment-webhook.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerTrackingRoutes } from './routes/tracking.js';
+import { registerOrderEventRoutes } from './routes/order-events.js';
+import { OrderEventHub } from './realtime/notifications.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
@@ -61,10 +63,13 @@ app.get('/readyz', async (_req, reply) => {
 });
 
 registerErrorHandling(app);
+app.addHook('onRequest', async (_req, reply) => { reply.header('X-Instance', config.instanceName); });
 registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
 registerTrackingRoutes(app, db, redis);
+const eventHub = new OrderEventHub(redis, app.log);
+registerOrderEventRoutes(app, db, redis, eventHub, config.instanceName);
 registerAdminRoutes(app, db);
 registerPaymentWebhook(app, db, config.paymentWebhookSecret);
 

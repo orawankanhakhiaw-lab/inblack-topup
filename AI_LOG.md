@@ -36,3 +36,13 @@
   ผ่าน HTTP proxy สอง API; รอตรวจ Docker/Nginx บน Windows
 - คืน README ที่ตัวอักษรไทยเพี้ยนจากการอ่าน encoding บน PowerShell ในรอบก่อน
   โดยรักษาผล P0.5 และข้อจำกัด ECONNRESET ตามหลักฐานเดิม
+
+### 2026-12-10 การใช้ AI ใน P1.2
+- ChatGPT ช่วยออกแบบ SSE + Redis Pub/Sub โดยใช้ order_events เป็น durable
+  replay source, PostgreSQL trigger หลัง commit, worker notification bridge
+  และ authorization/replay tests
+- ตรวจ 91 tests, TypeScript/build; ใช้ PG16 และ Redis 7.2 จริง ทดสอบสอง API
+  ผ่าน local round-robin proxy ทั้งโหมดปกติและหยุด Redis จริง
+- สภาพแวดล้อม AI ไม่อนุญาตให้ Fastify enumerate network interfaces เมื่อ bind
+  0.0.0.0 จึงรันเฉพาะ local build ที่ bind loopback; source สำหรับ Docker ไม่เปลี่ยน
+- ข้อจำกัด: ยังต้องตรวจ Docker/Nginx และผลหลัง restart Redis บน Windows
