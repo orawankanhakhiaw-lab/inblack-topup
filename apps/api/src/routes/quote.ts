@@ -6,6 +6,7 @@ import type { Pool } from 'pg';
 import { DomainError } from '../domain/errors.js';
 import type { PaymentMethod, VoucherRule } from '../domain/pricing.js';
 import { buildQuote, type CatalogProduct } from '../domain/quote.js';
+import { toRule } from '../orders/voucher.js';
 
 type QuoteBody = {
   items: Array<{ sku: string; quantity: number }>;
@@ -26,7 +27,7 @@ type VoucherRow = {
 };
 
 // ตรวจข้อมูลเข้าด้วย JSON Schema (เข้มงวด: ห้ามมีฟิลด์เกิน ห้ามแปลงชนิดให้เอง)
-const quoteBodySchema = {
+export const quoteBodySchema = {
   type: 'object',
   required: ['items', 'payment_method'],
   additionalProperties: false,
@@ -49,22 +50,6 @@ const quoteBodySchema = {
     payment_method: { type: 'string', enum: ['PROMPTPAY', 'TRUEMONEY', 'CREDIT_CARD'] },
   },
 } as const;
-
-function toRule(row: VoucherRow): VoucherRule {
-  if (row.kind === 'percent' && row.percent !== null && row.cap_satang !== null) {
-    return {
-      kind: 'percent',
-      percent: row.percent,
-      capSatang: row.cap_satang,
-      minSubtotalSatang: row.min_subtotal_satang,
-    };
-  }
-  if (row.kind === 'fixed' && row.amount_satang !== null) {
-    return { kind: 'fixed', amountSatang: row.amount_satang, minSubtotalSatang: row.min_subtotal_satang };
-  }
-  // ไม่ควรเกิดขึ้น เพราะ constraint voucher_shape ในฐานข้อมูลกันไว้แล้ว
-  throw new Error('voucher row does not match its declared kind');
-}
 
 export function registerQuoteRoute(app: FastifyInstance, db: Pool): void {
   app.post<{ Body: QuoteBody }>(

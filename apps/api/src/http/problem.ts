@@ -32,6 +32,8 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
   VOUCHER_EXHAUSTED: 409, // เรื่องที่ขึ้นกับ "สถานะตอนนี้" ของระบบ ใช้ 409
   PER_ORDER_LIMIT: 422,
   DUPLICATE_ITEM: 422,
+  OUT_OF_STOCK: 409,
+  PER_CUSTOMER_LIMIT: 409,
 };
 
 const TITLES: Record<number, string> = {

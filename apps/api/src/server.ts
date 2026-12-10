@@ -6,6 +6,7 @@ import { runMigrations } from './db/migrate.js';
 import { runSeed } from './db/seed.js';
 import { registerErrorHandling } from './http/problem.js';
 import { registerProductRoutes } from './routes/products.js';
+import { registerOrderRoutes } from './routes/orders.js';
 import { registerQuoteRoute } from './routes/quote.js';
 
 const app = Fastify({
@@ -58,6 +59,7 @@ app.get('/readyz', async (_req, reply) => {
 registerErrorHandling(app);
 registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
+registerOrderRoutes(app, db);
 
 async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');

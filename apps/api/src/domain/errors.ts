@@ -11,7 +11,9 @@ export type DomainErrorCode =
   | 'VOUCHER_NOT_FOUND'
   | 'VOUCHER_EXHAUSTED'
   | 'PER_ORDER_LIMIT'
-  | 'DUPLICATE_ITEM';
+  | 'DUPLICATE_ITEM'
+  | 'OUT_OF_STOCK'
+  | 'PER_CUSTOMER_LIMIT';
 
 export class DomainError extends Error {
   constructor(
