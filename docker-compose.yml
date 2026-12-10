@@ -108,6 +108,7 @@ services:
     build: ./apps/web
     environment:
       INTERNAL_API_URL: http://proxy
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:${PROXY_HOST_PORT:-8080}}
       NEXT_TELEMETRY_DISABLED: "1"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/web-healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]

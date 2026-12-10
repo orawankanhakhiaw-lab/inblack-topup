@@ -16,9 +16,12 @@ export function proxy(request:NextRequest){
  const headers=new Headers(request.headers);
  headers.set('Content-Security-Policy',csp);
  headers.set('x-nonce',nonce);
+ const segment=request.nextUrl.pathname.split('/')[1];
+ headers.set('x-ib-lang',segment==='en'?'en':'th');
+ headers.set('x-ib-legacy',segment==='en'||segment==='th'?'0':'1');
  const response=NextResponse.next({request:{headers}});
  response.headers.set('Content-Security-Policy',csp);
  response.headers.set('Cache-Control','private, no-store');
  return response;
 }
-export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|web-healthz).*)']};
+export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|web-healthz|robots.txt|sitemap.xml|og/).*)']};

@@ -101,3 +101,8 @@
 - Local lint, OpenAPI 3.0.3 (99 response schemas), API/web typecheck, 100 unit tests and Next production build passed. Live contract cases passed using actual PostgreSQL 16, Fastify routes, Next, simulators and worker functions; local test proxy, Redis test stub, SMTP sink. This was not the full Docker CI run.
 - Detected README Thai mojibake introduced in prior Windows PowerShell replacement; restored original Thai from P2.1 patch and retained latest verified status. Next standalone host build needed explicit web root after adding root lockfile; fixed and rebuilt.
 - GitHub CI must still run green on final commit; do not claim success before observing it.
+
+## 2026-12-10 — P2.4 localized storefront and SEO
+- AI implemented localized Thai/English routes and labels with legacy routes retained, explicit language switching, canonical/hreflang, live Product/Offer JSON-LD, dynamic OG image, sitemap and robots, plus read-only HTTP and Playwright regression checks in CI.
+- Decision: preserve request-specific nonce CSP and live SSR instead of falsely claiming SSG/ISR or relaxing script permissions. No public deployment or Lighthouse score claimed.
+- Windows verification pending.
