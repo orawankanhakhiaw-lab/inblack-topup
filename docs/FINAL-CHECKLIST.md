@@ -1,7 +1,7 @@
 # Final submission checklist / รายการตรวจงานก่อนส่ง
 
-Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Windows checks through P3.4 passed, final P3.5 gates pending. This is not a claim that every original requirement has been satisfied.
-การทดสอบรายส่วนผ่านแล้วถึง P3.4 แต่ยังไม่ยืนยันผลรวมสุดท้ายหรือครบทุกข้อของโจทย์เดิม
+Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Windows checks and P3.5 full regression passed; Actions #8 on 3a71ae2 green per developer screenshot. Later commits require new CI evidence. This is not a claim that every original requirement has been satisfied.
+การทดสอบรายส่วนและ P3.5 ผ่านบน Windows; Actions #8 ผ่านบน 3a71ae2 ตามภาพผู้พัฒนา ยังไม่ถือว่าครบทุกข้อของโจทย์เดิม
 
 | Area / หัวข้อ | Evidence / หลักฐาน | Status / สถานะ |
 |---|---|---|
@@ -21,8 +21,8 @@ Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Window
 | Settlement / ตรวจยอด | [P3.2](P3-reconciliation-test.md): six discrepancy categories, read-only report | Targeted passed |
 | Superadmin / จัดการระบบ | [P3.3](P3-management-test.md) | Targeted passed |
 | Accessibility/Lighthouse / การเข้าถึง | [P3.4](P3-a11y-test.md): 16 Windows samples, zero violations, real scores | Automated sample only |
-| Final integration/E2E + API contract / ทดสอบรวม | [P3.5](P3-final-test.md) | Windows P3.5 passed; CI image fix rerun pending |
-| GitHub CI | [.github workflow](../.github/workflows/ci.yml) | f5062a5 failed at image listing; fix pending verification |
+| Final integration/E2E + API contract / ทดสอบรวม | [P3.5](P3-final-test.md) | Windows P3.5 passed; CI #8 green on 3a71ae2 |
+| GitHub CI | [.github workflow](../.github/workflows/ci.yml) | f5062a5 failed at image listing; 3a71ae2 #8 passed (owner screenshot, 5m 04s) |
 | Design export / ไฟล์ออกแบบ | Claude Design HTML/PDF in design/ | Pending developer export |
 
 ## Required deliverables / ไฟล์ส่งงาน
@@ -37,6 +37,9 @@ Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Window
 - Lighthouse lab samples are not real-user metrics or WCAG certification; Windows scores differ from local environment.
 - Local demo seeded credentials, mock providers and loopback HTTP are not suitable for production or real money. No guarantee of disaster recovery or compliance.
 - ไม่ปกปิดข้อจำกัดข้างต้นหรืออ้างคะแนนเต็มทั้งโจทย์โดยอาศัยเพียงจำนวนงานตามแผน
+
+## P4 audit / ตรวจโจทย์ต้นฉบับ
+See [P4.1 requirements audit](P4-requirements-audit.md) for outstanding mandatory gaps (reset route, crash evidence, log correlation, HSTS, design, SSG/ISR and product performance). Jaeger/native app/public deployment are optional bonuses.
 
 ## Final sign-off / ตรวจครั้งสุดท้าย
 - [ ] Full Windows `npm test` and clean isolated shutdown passed.

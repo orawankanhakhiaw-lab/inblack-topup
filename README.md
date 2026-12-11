@@ -2,7 +2,7 @@
 
 Full Stack Developer internship assignment · ระบบเติมเกมจำลองที่เน้นความถูกต้องของธุรกรรมและการกู้คืนเมื่อระบบล้มเหลว
 
-**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 full regression บน Windows ผ่านแล้ว; GitHub Actions ของ f5062a5 ล้มเหลวที่ขั้นตรวจรายการ image หลัง build และกำลังรอยืนยันการแก้ไข. / Windows full regression passed; GitHub Actions f5062a5 failed at post-build image listing; fix awaiting remote verification. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
+**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 full regression บน Windows ผ่านแล้ว; GitHub Actions #8 บน 3a71ae2 ผ่านแล้วตามภาพที่ผู้พัฒนาส่ง (5m 04s); commit ใหม่ต้องตรวจใหม่. / Windows full regression passed; GitHub Actions #8 passed on 3a71ae2 per developer screenshot; later commits require verification. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
 
 ## Quick start
 ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย; Node 22.19+ สำหรับ Lighthouse)
@@ -34,7 +34,7 @@ Compose 10 services: postgres, redis, api-1, api-2, proxy, worker, mock-pay, moc
 2. กรอก Game UID เช่น UID-123 และอีเมลทดสอบที่ไม่ซ้ำ เช่น demo1@example.test. ยืนยันคำสั่งซื้อ; เก็บ order ID.
 3. เลือกจำลองจ่ายสำเร็จ/failed/duplicate/delayed/wrong amount. ไม่มีข้อมูลบัตรหรือเงินจริง.
 4. ดู timeline สดจน COMPLETED; กลับมาค้นหา /track ด้วยเลขออเดอร์และอีเมลเดียวกัน.
-5. Admin login/refund ผ่าน API (ยังไม่มี Admin UI); ดู spec และ runbook. partial refund คงสถานะเดิม; full refund ต้องรอ signed callback จึงเป็น REFUNDED.
+5. Admin login/refund ผ่านหน้า /admin หรือ API; ดู spec และ runbook. partial refund คงสถานะเดิม; full refund ต้องรอ signed callback จึงเป็น REFUNDED.
 
 | สินค้า | ราคา (บาท) | ข้อจำกัดตั้งต้น |
 |---|---:|---|
@@ -126,7 +126,7 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented and tested on Windows |
 | Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
-| Contract tests / GitHub Actions | P3.5 full npm test passed on Windows; GitHub Actions fix awaiting verification |
+| Contract tests / GitHub Actions | P3.5 full npm test passed on Windows; GitHub Actions #8 passed on 3a71ae2 (owner screenshot); recheck final SHA |
 | Jaeger / distributed tracing | Not implemented |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | TH/EN + hreflang + JSON-LD/OG + sitemap/robots implemented; SSR retained (full-page SSG/ISR pending); tested on Windows |
 | Lighthouse and automated accessibility | Local before/after measured; Windows 16 axe/320px samples passed; Lighthouse 76/87 performance, 100 accessibility/SEO |
@@ -134,6 +134,7 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |
 
 ## เอกสาร / Documentation
+- [P4.1 requirements audit / ตรวจโจทย์ต้นฉบับ](docs/P4-requirements-audit.md)
 - [Final submission checklist / รายการตรวจงานก่อนส่ง](docs/FINAL-CHECKLIST.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md): diagram, invariants, data flow
 - [ADR index](docs/adr/README.md): technical decisions

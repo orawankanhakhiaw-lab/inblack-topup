@@ -136,3 +136,7 @@ AI วัดจริงก่อนและหลัง แก้ชื่อ�
 AI previously appended `docker compose images` after a rebuild. Windows passed, but the developer's GitHub Actions #7 log for f5062a5 showed a missing image ID referenced by an existing container. AI replaced that listing with strict inspection of six current project-scoped image tags after the unchanged build; no earlier test was removed. Added simulated positive and negative tests. Root cause of old image removal is not confirmed; remote fix has not yet been verified.
 
 AI เคยเพิ่มคำสั่งแสดง image ผ่าน Docker Compose หลัง build ซ้ำ แม้ Windows ผ่าน แต่ผู้พัฒนาพบ Log GitHub Actions #7 ระบุว่า image ID ของ container เดิมไม่พบ จึงแก้ให้ตรวจ tag ใหม่ครบ 6 รายการโดยตรงและเพิ่ม test จำลองกรณีหาย ไม่ข้ามการทดสอบเดิม ยังไม่ยืนยันสาเหตุที่ image เดิมหายและยังไม่อ้างว่า CI ผ่าน
+
+## 2026-12-11 — P4.1 requirements audit / ตรวจเทียบโจทย์
+- AI reviewed the original ten-page brief and baseline source at 3a71ae2, mapped requirements to prior test evidence, identified missing reset endpoint, cross-service correlation and other partial requirements, and distinguished optional bonuses. / AI ช่วยตรวจโจทย์จริง 10 หน้า เทียบโค้ด หลักฐาน และจัดลำดับงานที่เหลือ ไม่อ้างว่าทดสอบใหม่
+- Developer supplied screenshot of Actions #8 green for 3a71ae2 (5m 04s). Updated stale README/checklist statements; no new application code or test result claimed. See docs/P4-requirements-audit.md. / อ้างผล CI จากภาพจริงของผู้พัฒนา ไม่สร้างกรณี AI ผิดเพิ่มเติมขึ้นเอง

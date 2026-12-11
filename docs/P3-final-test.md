@@ -39,7 +39,7 @@ After committing and pushing, open https://github.com/orawankanhakhiaw-lab/inbla
 ## Evidence to record / หลักฐานที่ต้องเพิ่มหลังรัน
 - Windows full regression on P3.5 before the CI fix: PASS — ALL CI CHECKS PASSED, 6 builds, cleanup 13/13. / ผ่านบน Windows ก่อนแก้ CI.
 - Final live contract: runner reached ALL CI CHECKS PASSED after the contract stage; individual response-count log not supplied. / ชุดรวมผ่านหลังขั้น contract แต่ไม่ได้รับ log จำนวน response แยก.
-- GitHub Actions f5062a5: failed at post-build image listing (No such image); fixed revision pending remote verification. / ยังรอยืนยัน commit ที่แก้ไข.
+- GitHub Actions f5062a5: failed at post-build image listing (No such image); fix verified by owner screenshot of Actions #8 on 3a71ae2 (green, 5m 04s). / ภาพจากผู้พัฒนายืนยัน Actions #8 ผ่านบน 3a71ae2.
 - Claude Design export: pending developer's export.
 
 
@@ -52,3 +52,5 @@ After committing and pushing, open https://github.com/orawankanhakhiaw-lab/inbla
 - Local verification: `node --test scripts/verify-build-images.test.mjs` (2 tests, including a missing-image simulation for every service), syntax, lint, OpenAPI spec and diff checks pass. Docker is unavailable locally; these are simulated command tests, not a real build.
 - ผลตรวจ workspace: ผ่าน test จำลอง 2 รายการ รวมกรณี image หายทีละตัวครบ 6 ตัว, syntax, lint, OpenAPI และ diff; ยังไม่ได้ทดสอบ Docker จริงใน workspace
 - Run `npm test` on Windows, then push the fix and verify a green GitHub Actions run for the new SHA. / รันชุดรวมบน Windows และตรวจ Actions ของ commit ใหม่ก่อนสรุปว่าผ่าน
+
+- P4.1 evidence update: the owner supplied the green Actions #8 screenshot for 3a71ae2, 5m 04s. Later commits need a new run. / ผู้พัฒนาส่งภาพ CI ผ่านจริงบน commit นี้ ต้องตรวจ commit ถัดไปอีกครั้ง.
