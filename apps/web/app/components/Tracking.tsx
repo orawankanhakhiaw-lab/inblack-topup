@@ -5,7 +5,7 @@ import {useEffect,useState,useRef,type FormEvent} from 'react';
 import {json,post,message,validOrderId,validEmail,money,labels,type Order,type StatusEvent} from '../store';
 
 // SSE uses fetch to keep the bearer token out of the URL. Sequence advances only on complete frames.
-export function Tracking({initialId='',initialEmail='',auto=false,sessionMode=false}:{initialId?:string;initialEmail?:string;auto?:boolean;sessionMode?:boolean}){
+export function Tracking({initialId='',initialEmail='',auto=false,sessionMode=false,pageTitle=false}:{initialId?:string;initialEmail?:string;auto?:boolean;sessionMode?:boolean;pageTitle?:boolean}){
  const {lang,legacy}=useLanguage(),t=(text:string)=>translate(lang,text);
  const [id,setId]=useState(initialId),[email,setEmail]=useState(initialEmail);
  const [order,setOrder]=useState<Order|null>(null),[events,setEvents]=useState<StatusEvent[]>([]);
@@ -70,7 +70,7 @@ export function Tracking({initialId='',initialEmail='',auto=false,sessionMode=fa
  const badge=events.at(-1)?.badge??order?.badge;
  function submit(e:FormEvent){e.preventDefault();void lookup(id,email);}
  return <section className="panel tracking" aria-labelledby="tracking-title">
-  <h2 id="tracking-title">{t("ติดตามออเดอร์")}</h2>{!sessionMode&&<><p className="muted">{t("ใช้เลขออเดอร์และอีเมลเดียวกับที่สั่งซื้อ")}</p>
+  {pageTitle?<h1 id="tracking-title">{t("ติดตามออเดอร์")}</h1>:<h2 id="tracking-title">{t("ติดตามออเดอร์")}</h2>}{!sessionMode&&<><p className="muted">{t("ใช้เลขออเดอร์และอีเมลเดียวกับที่สั่งซื้อ")}</p>
   <form onSubmit={submit} className="form-grid">
    <label>{t("เลขออเดอร์")}<input required value={id} onChange={e=>setId(e.target.value)} placeholder="ORD-XXXXXXXXXXXXX-CCC" aria-describedby="track-error"/></label>
    <label>{t("อีเมล")}<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} aria-describedby="track-error"/></label>

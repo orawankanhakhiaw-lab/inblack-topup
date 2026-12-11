@@ -38,7 +38,7 @@ try{
  await page.getByRole('link',{name:'1,000 Diamonds',exact:true}).click();
  await page.getByRole('heading',{name:'1,000 Diamonds',exact:true}).waitFor();
  await page.getByRole('link',{name:'กลับร้านค้า'}).click();
- await page.getByRole('button',{name:'เพิ่ม 1,000 Diamonds',exact:true}).click();
+ await page.getByRole('button',{name:'เพิ่มลงตะกร้า 1,000 Diamonds',exact:true}).click();
  await page.getByRole('button',{name:'เพิ่ม DIAMOND-1000',exact:true}).click();
  await page.getByLabel('โค้ดส่วนลด (ถ้ามี)').fill('INVALID');
  await page.getByText('ไม่พบโค้ดส่วนลด',{exact:true}).waitFor();

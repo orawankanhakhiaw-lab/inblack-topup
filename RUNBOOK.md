@@ -96,3 +96,6 @@ See [test guide](docs/P3-reconciliation-test.md) for export and upload. Finance/
 ## P3.3 Management / การจัดการระบบ
 Use the superadmin section of /admin. Refresh data after 409 or uncertain network result; never retry stock delta blindly. Deactivate rather than delete old catalog records. Do not change reservation limits of existing records; create a new code/SKU. After password/role changes, sign in again. See [management tests](docs/P3-management-test.md).
 ใช้หน้า /admin เฉพาะ superadmin หาก 409 หรือไม่ทราบผลให้โหลดข้อมูลใหม่ ห้ามส่ง stock delta ซ้ำโดยไม่ตรวจ version ปิดรายการเดิมแทนการลบและสร้าง SKU/โค้ดใหม่เมื่อเปลี่ยนเพดาน.
+
+## P3.4 Quality audit / ตรวจคุณภาพหน้าเว็บ
+Run node scripts/test-all.mjs --stack-only --a11y-only after installing locked web dependencies and Chromium. Read artifacts/a11y/summary.json and HTML reports locally. Lighthouse scores vary; do not disable CSP or publish session-bearing reports. / ทดสอบ project แยก ดูรายงานใน artifacts/a11y/ ไม่ลด CSP เพื่อเพิ่มคะแนน และไม่เผยแพร่ข้อมูล session.

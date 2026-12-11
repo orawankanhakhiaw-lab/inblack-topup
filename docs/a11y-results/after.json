@@ -1,0 +1,393 @@
+{
+  "date": "2026-12-11T05:26:48.524Z",
+  "base": "http://localhost:18080",
+  "mode": "verification",
+  "axe": [
+    {
+      "route": "/th",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 23,
+      "incomplete": []
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 24,
+      "incomplete": []
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 22,
+      "incomplete": []
+    },
+    {
+      "route": "/en/products/nonexistent-a11y-page",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 17,
+      "incomplete": []
+    },
+    {
+      "route": "/th",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 23,
+      "incomplete": []
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 24,
+      "incomplete": []
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 22,
+      "incomplete": []
+    },
+    {
+      "route": "/en/products/nonexistent-a11y-page",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 17,
+      "incomplete": []
+    }
+  ],
+  "lighthouse": [
+    {
+      "route": "/th",
+      "scores": {
+        "performance": 98,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": 607.226,
+        "largest-contentful-paint": 607.226,
+        "total-blocking-time": 164,
+        "cumulative-layout-shift": 0,
+        "speed-index": 607.226
+      },
+      "failed": [
+        {
+          "id": "total-blocking-time",
+          "score": 0.93,
+          "title": "Total Blocking Time"
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.84,
+          "title": "Max Potential First Input Delay"
+        },
+        {
+          "id": "interactive",
+          "score": 0.99,
+          "title": "Time to Interactive"
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0.5,
+          "title": "Reduce unused JavaScript"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "score": 0.5,
+          "title": "Legacy JavaScript"
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render-blocking requests"
+        }
+      ],
+      "version": "13.8.0",
+      "environment": {
+        "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "benchmarkIndex": 2595.5,
+        "credits": {
+          "axe-core": "4.14.1"
+        }
+      }
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": 607.869,
+        "largest-contentful-paint": 607.869,
+        "total-blocking-time": 58,
+        "cumulative-layout-shift": 0,
+        "speed-index": 607.869
+      },
+      "failed": [
+        {
+          "id": "max-potential-fid",
+          "score": 0.97,
+          "title": "Max Potential First Input Delay"
+        },
+        {
+          "id": "interactive",
+          "score": 0.99,
+          "title": "Time to Interactive"
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0.5,
+          "title": "Reduce unused JavaScript"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "score": 0.5,
+          "title": "Legacy JavaScript"
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render-blocking requests"
+        }
+      ],
+      "version": "13.8.0",
+      "environment": {
+        "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "benchmarkIndex": 2901.5,
+        "credits": {
+          "axe-core": "4.14.1"
+        }
+      }
+    }
+  ],
+  "keyboard": [
+    {
+      "route": "/th",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/products/nonexistent-a11y-page",
+      "colorScheme": "light",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/th",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    },
+    {
+      "route": "/en/products/nonexistent-a11y-page",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "#main-content",
+        "visible": true
+      },
+      "skip": true
+    }
+  ],
+  "issues": []
+}

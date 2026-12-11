@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({children}: {children: ReactNode}) {
   const h=await headers();const lang=h.get("x-ib-lang")==="en"?"en":"th";
-  return <html lang={lang}><body><Language lang={lang} legacy={h.get("x-ib-legacy")!=="0"}>{children}</Language></body></html>;
+  return <html lang={lang}><body><a className="skip-link" href="#main-content">{lang==="th"?"ข้ามไปเนื้อหาหลัก":"Skip to main content"}</a><Language lang={lang} legacy={h.get("x-ib-legacy")!=="0"}>{children}</Language></body></html>;
 }

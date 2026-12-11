@@ -104,6 +104,7 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Admin and 100k benchmark | [P3.1](docs/P3-admin-test.md) |
 | Reconciliation / ตรวจยอด | [P3.2](docs/P3-reconciliation-test.md) |
 | Superadmin management / จัดการระบบ | [P3.3](docs/P3-management-test.md) |
+| Lighthouse & Accessibility / ตรวจประสิทธิภาพและการเข้าถึง | [P3.4](docs/P3-a11y-test.md) |
 
 หลักฐาน: 500 requests → 100 orders/400 OUT_OF_STOCK; 20 same key → 1 order; SAVE10 30 requests → 10 accepted; refund concurrent pending balance; timeout after game success ไม่มี POST ซ้ำ; P1.2 Windows SSE 72/67ms, Redis-down 464ms; P1.4 Windows SSE 44ms; E2E 320px/noindex/checkout/refund และ CSP pass. Clean Compose test ผ่าน; Windows host port 18080 concurrency เคย ECONNRESET สองครั้ง (สาเหตุยังไม่ยืนยัน), same test ใน Docker network ผ่าน. ไม่ใช่ benchmark/SLA production.
 
@@ -121,13 +122,14 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Security headers/log allowlist/loopback-only | Implemented + tested |
 | README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Documentation baseline P1.5 |
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
-| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented, Windows verification pending |
+| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented and tested on Windows |
 | Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
 | Contract tests / GitHub Actions | Implemented + full npm test passed on Windows; GitHub Actions run status pending verification |
 | Jaeger / distributed tracing | Not implemented |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | TH/EN + hreflang + JSON-LD/OG + sitemap/robots implemented; SSR retained (full-page SSG/ISR pending); tested on Windows |
-| Formal Lighthouse/WCAG audit, native mobile, public deploy | Not implemented; browser 320px smoke only |
+| Lighthouse and automated accessibility | Local before/after measured; axe + 320px + skip-link pass; Windows verification pending |
+| Full WCAG certification, native mobile, public deploy | Not implemented |
 | design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |
 
 ## เอกสาร

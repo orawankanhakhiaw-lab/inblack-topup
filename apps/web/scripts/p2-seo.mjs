@@ -47,7 +47,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.__violations=[];document.addEventListener('securitypolicyviolation',e=>window.__violations.push(e.violatedDirective));});
  async function mobile(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px overflow');assert.deepEqual(await page.evaluate(()=>window.__violations),[]);}
- await page.goto(base+'/en');await page.getByRole('heading',{name:'Choose products'}).waitFor();await page.getByRole('button',{name:'Add '+product.name,exact:true}).click();
+ await page.goto(base+'/en');await page.getByRole('heading',{name:'Choose products'}).waitFor();await page.getByRole('button',{name:'Add to cart '+product.name,exact:true}).click();
  const expected=await (await fetch(base+'/api/v1/orders/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{sku:product.sku,quantity:1}],payment_method:'PROMPTPAY'})})).json();
  await page.waitForFunction(n=>document.querySelector('[data-testid=total]')?.textContent==='฿'+Math.floor(n/100).toLocaleString('th-TH')+'.'+String(n%100).padStart(2,'0'),expected.total_satang);
  await mobile();

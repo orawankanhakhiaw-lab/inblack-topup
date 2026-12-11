@@ -1,0 +1,442 @@
+{
+  "date": "2026-12-11T05:25:41.289Z",
+  "base": "http://localhost:18080",
+  "mode": "baseline",
+  "axe": [
+    {
+      "route": "/th",
+      "colorScheme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "article:nth-child(1) > button[type=\"button\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม Monthly Pass\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม 1,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม 5,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en",
+      "colorScheme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "button[aria-label=\"Add Limited Skin (Flash Sale)\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add Monthly Pass\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add 1,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add 5,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 23,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 24,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "light",
+      "violations": [],
+      "passes": 22,
+      "incomplete": []
+    },
+    {
+      "route": "/th",
+      "colorScheme": "dark",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "article:nth-child(1) > button[type=\"button\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม Monthly Pass\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม 1,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"เพิ่ม 5,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en",
+      "colorScheme": "dark",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "button[aria-label=\"Add Limited Skin (Flash Sale)\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add Monthly Pass\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add 1,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"Add 5,000 Diamonds\"]"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/products/diamond-1000",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    {
+      "route": "/th/track",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 23,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "route": "/en/my-orders",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 24,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ]
+    },
+    {
+      "route": "/admin",
+      "colorScheme": "dark",
+      "violations": [],
+      "passes": 22,
+      "incomplete": []
+    }
+  ],
+  "lighthouse": [
+    {
+      "route": "/th",
+      "scores": {
+        "performance": 96,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": 612.7745,
+        "largest-contentful-paint": 612.7745,
+        "total-blocking-time": 228,
+        "cumulative-layout-shift": 0,
+        "speed-index": 612.7745
+      },
+      "failed": [
+        {
+          "id": "total-blocking-time",
+          "score": 0.87,
+          "title": "Total Blocking Time"
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.86,
+          "title": "Max Potential First Input Delay"
+        },
+        {
+          "id": "interactive",
+          "score": 0.99,
+          "title": "Time to Interactive"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "score": 0,
+          "title": "Elements with visible text labels do not have matching accessible names."
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0.5,
+          "title": "Reduce unused JavaScript"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "score": 0.5,
+          "title": "Legacy JavaScript"
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render-blocking requests"
+        }
+      ],
+      "version": "13.8.0",
+      "environment": {
+        "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "benchmarkIndex": 2782,
+        "credits": {
+          "axe-core": "4.14.1"
+        }
+      }
+    },
+    {
+      "route": "/en/products/diamond-1000",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": 609.401,
+        "largest-contentful-paint": 609.401,
+        "total-blocking-time": 71.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 609.401
+      },
+      "failed": [
+        {
+          "id": "total-blocking-time",
+          "score": 0.99,
+          "title": "Total Blocking Time"
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.94,
+          "title": "Max Potential First Input Delay"
+        },
+        {
+          "id": "interactive",
+          "score": 0.99,
+          "title": "Time to Interactive"
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0.5,
+          "title": "Reduce unused JavaScript"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "score": 0.5,
+          "title": "Legacy JavaScript"
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render-blocking requests"
+        }
+      ],
+      "version": "13.8.0",
+      "environment": {
+        "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "benchmarkIndex": 2838.5,
+        "credits": {
+          "axe-core": "4.14.1"
+        }
+      }
+    }
+  ],
+  "keyboard": [
+    {
+      "route": "/th",
+      "colorScheme": "light",
+      "focus": {
+        "href": "/th",
+        "visible": true
+      },
+      "skip": false
+    },
+    {
+      "route": "/en",
+      "colorScheme": "light",
+      "focus": {
+        "href": "/en",
+        "visible": true
+      },
+      "skip": false
+    },
+    {
+      "route": "/th",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "/th",
+        "visible": true
+      },
+      "skip": false
+    },
+    {
+      "route": "/en",
+      "colorScheme": "dark",
+      "focus": {
+        "href": "/en",
+        "visible": true
+      },
+      "skip": false
+    }
+  ],
+  "issues": [
+    {
+      "route": "/th",
+      "colorScheme": "light",
+      "issue": "missing first-tab skip link"
+    },
+    {
+      "route": "/en",
+      "colorScheme": "light",
+      "issue": "missing first-tab skip link"
+    },
+    {
+      "route": "/th",
+      "colorScheme": "dark",
+      "issue": "missing first-tab skip link"
+    },
+    {
+      "route": "/en",
+      "colorScheme": "dark",
+      "issue": "missing first-tab skip link"
+    }
+  ]
+}

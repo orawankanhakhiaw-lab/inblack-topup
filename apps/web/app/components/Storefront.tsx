@@ -64,7 +64,7 @@ export default function Storefront({initial}:{initial:Product[]|null}){
  {products===null?<p role="alert" className="panel">{t("ไม่สามารถโหลดสินค้าได้ กำลังลองใหม่")}</p>:products.length===0?<p className="panel">{t("ยังไม่มีสินค้า")}</p>:
  <div className="products">{products.map(p=><article className="product" key={p.sku}><div className={'productIcon '+(p.stock!==null?'limited':'')} aria-hidden="true">{p.sku.includes('DIAMOND')?'◆':p.stock!==null?'✦':'▰'}</div>
  <p className="sku">{p.sku}</p><h3><Link href={localized(lang,'/products/'+p.slug,legacy)}>{p.name}</Link></h3><div className="details"><strong>{money(p.price_satang)}</strong><span>{p.stock===null?t("ไม่จำกัด"):p.stock===0?t("หมด"):t("เหลือ ")+p.stock+t(" ชิ้น")}</span></div>
- <button type="button" disabled={locked||(cart[p.sku]??0)>=limit(p)} onClick={()=>change(p,(cart[p.sku]??0)+1)} aria-label={t("เพิ่ม ")+p.name}>{t("เพิ่มลงตะกร้า")}</button></article>)}</div>}
+ <button type="button" disabled={locked||(cart[p.sku]??0)>=limit(p)} onClick={()=>change(p,(cart[p.sku]??0)+1)} aria-label={t("เพิ่มลงตะกร้า")+" "+p.name}>{t("เพิ่มลงตะกร้า")}</button></article>)}</div>}
  </section>
  <section id="checkout" className="checkout" aria-label={t("ตะกร้าและชำระเงิน")}>
  <div className="panel"><h2>{t("ตะกร้า")} <span className="muted">({items.reduce((n,x)=>n+x.quantity,0)})</span></h2>

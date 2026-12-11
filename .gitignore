@@ -7,3 +7,6 @@ dist/
 .next/
 *.tsbuildinfo
 apps/web/next-env.d.ts
+
+# Local Lighthouse / axe audit reports
+artifacts/a11y/

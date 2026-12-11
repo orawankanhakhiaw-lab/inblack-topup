@@ -119,3 +119,7 @@ AI ช่วยเขียนระบบตรวจยอด ทดสอบ�
 ## 2026-12-11 — P3.3 Superadmin management
 AI implemented the versioned management endpoints, audit and UI and tested actual PostgreSQL/Chromium. Conservative reservation policy remains fixed for existing records. Windows verification pending.
 AI ช่วยสร้าง API, UI และ audit พร้อมทดสอบ DB/browser จริง เลือกไม่เปลี่ยนรูปแบบการจองเดิมเพื่อป้องกันยอดผิด ยังรอ Windows.
+
+## 2026-12-11 — P3.4 Lighthouse and accessibility
+AI ran actual Lighthouse/axe before and after on a local production build. Corrected label-content mismatch, keyboard skip and focus, heading/landmark semantics. 16 post-change samples had zero selected axe violations; Lighthouse 98/100 and 100/100 performance. Windows and manual WCAG audit pending.
+AI วัดจริงก่อนและหลัง แก้ชื่อปุ่ม ลำดับการเข้าถึงและ focus รวมทั้ง semantic heading/landmark ตรวจอัตโนมัติ 16 ชุดผ่าน รอผล Windows และการตรวจ WCAG ด้วยตนเอง.

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "audit:a11y": "node scripts/p3-a11y.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -17,6 +18,9 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "axe-core": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.8.0",
     "playwright": "1.65.2",
     "typescript": "^5.9.0"
   }
