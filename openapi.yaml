@@ -1657,6 +1657,104 @@ paths:
                 reason:
                   type: string
               additionalProperties: false
+  /api/v1/admin/reconciliation:
+    post:
+      operationId: reconcileSettlement
+      summary: Compare full settlement CSV against system ledger / ตรวจสอบยอดเงินจาก CSV ฉบับเต็ม
+      security:
+      - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              description: UTF-8 CSV; max 1 MiB and 10000 data rows.
+      responses:
+        '200':
+          description: Report and append-only run ID
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [run_id, created_at, summary, issues]
+                properties:
+                  run_id: {type: string, format: uuid}
+                  created_at: {type: string, format: date-time}
+                  summary: {$ref: '#/components/schemas/ReconciliationSummary'}
+                  issues:
+                    type: array
+                    items: {$ref: '#/components/schemas/ReconciliationIssue'}
+        '400':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '401':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '403':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '413':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '415':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '500':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+    get:
+      operationId: reconciliationHistory
+      summary: Latest 50 audit summaries / ประวัติการตรวจสอบ 50 ครั้งล่าสุด
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Audit history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [run_id, actor_id, created_at, csv_sha256, summary]
+                      properties:
+                        run_id: {type: string, format: uuid}
+                        actor_id: {type: string, format: uuid}
+                        created_at: {type: string, format: date-time}
+                        csv_sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+                        summary: {$ref: '#/components/schemas/ReconciliationSummary'}
+        '401':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '403':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '500':
+          description: Request failed
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
 components:
   securitySchemes:
     BearerToken:
@@ -1676,6 +1774,40 @@ components:
       in: header
       name: X-Mock-Secret
   schemas:
+    ReconciliationAmounts:
+      type: object
+      required: [paid_satang, refunded_satang]
+      properties:
+        paid_satang: {type: integer}
+        refunded_satang: {type: integer}
+    ReconciliationSummary:
+      type: object
+      required: [provider_rows, unique_provider_events, system_events, matched_event_ids, issues, counts, provider, system, difference, balanced]
+      properties:
+        provider_rows: {type: integer, minimum: 0}
+        unique_provider_events: {type: integer, minimum: 0}
+        system_events: {type: integer, minimum: 0}
+        matched_event_ids: {type: integer, minimum: 0}
+        issues: {type: integer, minimum: 0}
+        counts:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        provider: {$ref: '#/components/schemas/ReconciliationAmounts'}
+        system: {$ref: '#/components/schemas/ReconciliationAmounts'}
+        difference: {$ref: '#/components/schemas/ReconciliationAmounts'}
+        balanced: {type: boolean}
+    ReconciliationIssue:
+      type: object
+      required: [category, event_id, order_id, provider_amount_satang, internal_amount_satang, detail]
+      properties:
+        category:
+          type: string
+          enum: [MISSING_IN_SYSTEM, MISSING_IN_PROVIDER, AMOUNT_MISMATCH, STATUS_MISMATCH, DUPLICATE_PROVIDER_EVENT, BALANCE_MISMATCH]
+        event_id: {type: string, nullable: true}
+        order_id: {type: string}
+        provider_amount_satang: {type: integer, nullable: true}
+        internal_amount_satang: {type: integer, nullable: true}
+        detail: {type: string}
     Problem:
       type: object
       additionalProperties: false

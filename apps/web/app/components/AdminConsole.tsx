@@ -1,6 +1,7 @@
 'use client';
 import {useState,useEffect,useRef,type FormEvent} from 'react';
 import {money} from '../store';
+import Reconciliation from './Reconciliation';
 type Session={access_token:string;role:string};
 type Row={id:string;email:string;game_uid:string;status:string;created_at:string;total_satang:number;paid_satang:number;refunded_satang:number};
 type Detail=Row & {pending_refund_satang:number;items:Record<string,unknown>[];events:Record<string,unknown>[];payments:Record<string,unknown>[];fulfillment:Record<string,unknown>[];game_attempts:Record<string,unknown>[]};
@@ -37,6 +38,7 @@ export default function AdminConsole(){
  const finance=['finance','superadmin'].includes(session.role),support=session.role!=='viewer';
  return <><div className="sectionHeading"><h1>Admin Dashboard</h1><span className="badge">{session.role}</span><button disabled={busy||!!confirm} onClick={logout}>ออกจากระบบ</button></div><p role="alert" className="error">{error}</p>
  <section className="admin-stats" aria-label="สถิติสด" aria-live="polite">{[['ออเดอร์ / นาที',dash?.orders_last_minute],['ยอดชำระวันนี้ (บาท)',dash?money(Number(dash.paid_today_satang)):undefined],['Queue',dash?.queue_depth],['Dead letter',dash?.dead_letters]].map(([k,v])=><article className="panel" key={k}><p className="muted">{k}</p><strong>{v??'—'}</strong></article>)}</section>
+ {finance&&<Reconciliation key={session.access_token} token={session.access_token}/>}
  <section className="panel admin-section"><h2>รายการออเดอร์</h2><form onSubmit={search} className="admin-filters"><label>ค้นหา<input value={q} onChange={e=>setQ(e.target.value)} placeholder={support?'เลขออเดอร์ / อีเมล / UID':'เลขออเดอร์'}/></label><label>สถานะ<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">ทั้งหมด</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label><label>ตั้งแต่ (ICT)<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>ถึง (ICT)<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button disabled={!!confirm||busy}>ค้นหา</button></form>
  {!page?<p role="status">กำลังโหลด...</p>:!page.items.length?<p>ไม่พบออเดอร์</p>:<div className="admin-table"><table><thead><tr><th>เลขออเดอร์</th><th>เวลา</th><th>อีเมล / UID</th><th>สถานะ</th><th>ยอด</th><th>รายละเอียด</th></tr></thead><tbody>{page.items.map(o=><tr key={o.id}><td>{o.id}</td><td>{time(o.created_at)}</td><td>{o.email}<br/>{o.game_uid}</td><td>{o.status}</td><td>{money(o.total_satang)}</td><td><button disabled={busy||!!confirm} onClick={()=>open(o.id)}>ดูรายละเอียด</button></td></tr>)}</tbody></table></div>}
  <div className="sectionHeading"><button disabled={!previous.length||busy||!!confirm} onClick={()=>{setCursor(previous.at(-1)??'');setPrevious(v=>v.slice(0,-1));}}>ก่อนหน้า</button><span>หน้า {previous.length+1}</span><button disabled={!page?.next_cursor||busy||!!confirm} onClick={()=>{setPrevious(v=>[...v,cursor]);setCursor(page!.next_cursor!);}}>ถัดไป</button></div></section>

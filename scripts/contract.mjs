@@ -27,7 +27,7 @@ const require=createRequire(new URL('../apps/api/package.json',import.meta.url))
 const seen=new Set(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),secret=process.env.PAYMENT_WEBHOOK_SECRET??'whsec_test_inblackm_2026';
 let cases=0,clean=false,adminToken;
 const email='contract-'+randomUUID()+'@example.test';
-async function check(id,status,{params={},query='',body,form,headers={},sse=false}={}){
+async function check(id,status,{params={},query='',body,form,csv,headers={},sse=false}={}){
  const entry=operations.get(id);assert.ok(entry,id);
  let path=entry.path;for(const [key,value] of Object.entries(params))path=path.replace('{'+key+'}',encodeURIComponent(value));
  assert.ok(!path.includes('{'));
@@ -35,6 +35,7 @@ async function check(id,status,{params={},query='',body,form,headers={},sse=fals
  const options={method:entry.method,headers:{...headers},signal:AbortSignal.timeout(20000)};
  if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
  if(form!==undefined){options.headers['Content-Type']='application/x-www-form-urlencoded';options.body=new URLSearchParams(form);}
+ if(csv!==undefined){options.headers['Content-Type']='text/csv';options.body=csv;}
  const r=await fetch(target+path+query,options);
  assert.equal(r.status,status,id+' status');
  const type=r.headers.get('content-type')?.split(';')[0];const fn=validators.get(id+':'+status+':'+type);
@@ -85,7 +86,11 @@ try{
  await post('refundOrder',202,{amount_satang:order.total_satang,reason:'contract'},{Authorization:'Bearer '+adminToken,'Idempotency-Key':randomUUID()},params);
  await waitStatus(id,'REFUNDED');await waitDeliveries();
  await post('mockRefund',401,{order_id:id,amount_satang:1,reference:'invalid'});
- await get('mockSettlement',401);await get('mockSettlement',200,{headers:{'X-Mock-Secret':secret}});
+ await get('mockSettlement',401);const settlement=(await get('mockSettlement',200,{headers:{'X-Mock-Secret':secret}})).value;
+ await check('reconcileSettlement',401,{csv:settlement});
+ const reconciliation=(await check('reconcileSettlement',200,{csv:settlement,headers:adminHeaders})).value;
+ assert.ok(reconciliation.summary.counts.MISSING_IN_PROVIDER>=1);
+ await get('reconciliationHistory',200,{headers:adminHeaders});
  const ref='contract-'+randomUUID();await get('mockObserve',404,{params:{reference:ref}});
  await post('mockTopup',200,{reference:ref,game_uid:'CONTRACT-TEST',sku:'DIAMOND-1000',qty:1});await get('mockObserve',200,{params:{reference:ref}});await get('mockGameStats');
  const origin={Origin:base};await post('requestCustomerOtp',403,{email},{Origin:'https://invalid.example'});
@@ -108,7 +113,7 @@ try{
 }finally{
  try{
   if(adminToken)await db.query('DELETE FROM admin_sessions WHERE token_hash=$1',[createHash('sha256').update(adminToken).digest('hex')]);
-  if(clean){await db.query("BEGIN; TRUNCATE admin_audit_logs,mock_game.attempts,mock_pay.deliveries,mock_pay.ledger,fulfillment_dead_letters,fulfillment_jobs,payment_events,payment_refund_jobs,orders,order_items,order_events,idempotency_keys RESTART IDENTITY CASCADE; UPDATE products SET stock=100 WHERE sku='FLASH-SKIN-01'; UPDATE vouchers SET used_count=0; COMMIT;");await db.query('DELETE FROM customer_sessions WHERE email=$1',[email]);await db.query('DELETE FROM customer_otp WHERE email=$1',[email]);console.log('CLEANUP PASS');}
+  if(clean){await db.query("BEGIN; TRUNCATE reconciliation_runs,admin_audit_logs,mock_game.attempts,mock_pay.deliveries,mock_pay.ledger,fulfillment_dead_letters,fulfillment_jobs,payment_events,payment_refund_jobs,orders,order_items,order_events,idempotency_keys RESTART IDENTITY CASCADE; UPDATE products SET stock=100 WHERE sku='FLASH-SKIN-01'; UPDATE vouchers SET used_count=0; COMMIT;");await db.query('DELETE FROM customer_sessions WHERE email=$1',[email]);await db.query('DELETE FROM customer_otp WHERE email=$1',[email]);console.log('CLEANUP PASS');}
   else console.error('Contract failed; isolated stack retains test data until suite cleanup.');
  }finally{await db.end();}
 }

@@ -6,6 +6,7 @@ import {requireIdempotencyKey,requestHash,withIdempotency} from '../http/idempot
 import {HttpError} from '../http/problem.js';
 import {audit,dashboard,detail,listOrders} from '../admin/queries.js';
 import {retryFulfillment} from '../admin/retry.js';
+import {reconcile,reconciliationHistory} from '../admin/reconciliation.js';
 import {isValidOrderId} from '../domain/order-number.js';
 
 export function registerAdminRoutes(app:FastifyInstance,db:Pool){
@@ -26,6 +27,15 @@ export function registerAdminRoutes(app:FastifyInstance,db:Pool){
   const admin=await requireAdmin(db,req.headers.authorization);
   if(admin.role==='viewer')throw new HttpError(403,'FORBIDDEN','support role required');
   return audit(db,admin,req.query.order_id,req.query.before);
+ });
+ void app.register(async scope=>{
+  scope.addContentTypeParser('text/csv',{parseAs:'buffer'},(_req,body,done)=>done(null,body));
+  scope.post<{Body:Buffer}>('/api/v1/admin/reconciliation',{bodyLimit:1048576},async(req)=>{
+   const admin=await requireFinance(db,req.headers.authorization);
+   if(!Buffer.isBuffer(req.body))throw new HttpError(415,'UNSUPPORTED_MEDIA_TYPE','text/csv required');
+   return reconcile(db,admin.id,req.body);
+  });
+  scope.get('/api/v1/admin/reconciliation',async(req)=>{await requireFinance(db,req.headers.authorization);return reconciliationHistory(db);});
  });
  app.post<{Params:{id:string};Body:{reason:string}}>('/api/v1/admin/orders/:id/retry-fulfillment',{
   schema:{body:{type:'object',additionalProperties:false,required:['reason'],properties:{reason:{type:'string',minLength:1,maxLength:500}}}}
