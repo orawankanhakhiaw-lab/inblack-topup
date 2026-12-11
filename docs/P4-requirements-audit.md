@@ -59,3 +59,6 @@ Mailpit captures OTP and SMTP smoke mail; no receipt sender found (brief §3 men
 5. P4.6: full regression, exact final SHA green, final design and docs, submission and interview practice.
 
 Deadline / กำหนดส่ง 12 Dec 2026: prioritize required and fatal gates. No estimated evaluation score; only evaluator can grade. No application code was changed in this audit, and no new Docker test was run (Docker unavailable in audit workspace).
+
+## P4.2 update / ความคืบหน้า
+Reset endpoint implemented in code; 116 unit cases, lint, API typecheck and OpenAPI 3.1 (38 operations) validated. Live isolated reset and final CI pending. See [P4.2 test instructions](P4-reset-test.md). Baseline audit rows above are historical.

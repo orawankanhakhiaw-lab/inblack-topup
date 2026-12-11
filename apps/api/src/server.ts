@@ -1,3 +1,4 @@
+import {registerMutationGate,registerTestReset} from './testing/reset.js';
 import {registerCustomerRoutes} from './routes/customer.js';
 import Fastify from 'fastify';
 import {registerMetrics} from './observability/metrics.js';
@@ -72,6 +73,12 @@ app.get('/readyz', async (_req, reply) => {
 
 registerErrorHandling(app);
 app.addHook('onRequest', async (_req, reply) => { reply.header('X-Instance', config.instanceName); });
+const gate=config.appEnv==='test'?new pg.Pool({connectionString:config.databaseUrl,max:12}):undefined;
+gate?.on('error',err=>app.log.error({err},'test gate pool error'));
+if(gate){
+ registerMutationGate(app,gate);
+ registerTestReset(app,config.appEnv,gate,redis);
+}
 registerProductRoutes(app, db);
 registerQuoteRoute(app, db);
 registerOrderRoutes(app, db);
@@ -86,6 +93,7 @@ async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');
   await app.close();
   await db.end();
+  await gate?.end();
   redis.disconnect();
   process.exit(0);
 }

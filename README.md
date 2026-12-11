@@ -57,6 +57,9 @@ Admin UI: [http://localhost:8080/admin](http://localhost:8080/admin). Login: POS
 
 Customer: เปิด [My Orders](http://localhost:8080/my-orders), ขอ OTP แล้วอ่านอีเมลที่ [Mailpit](http://localhost:8025). รหัส 6 หลัก อายุ 5 นาที, ผิด 5 ครั้งล็อก 15 นาที; session cookie อายุ 24 ชั่วโมง, logout ลบ session ใน DB. ใช้ localhost ตาม CUSTOMER_ORIGIN (HTTP loopback demo เท่านั้น).
 
+## Test-only reset / ล้างข้อมูลทดสอบ
+POST /api/v1/_test/reset is registered only for APP_ENV=test; development returns 404. It deletes test data and restores the original seed, including products/vouchers/admins and mock provider records. Browser requests denied; shared advisory gate protects active mutations. Use only an isolated disposable project with dedicated PostgreSQL and Redis. Never switch the main stack to test mode to reset it. Details and pending live verification: [P4.2](docs/P4-reset-test.md).
+
 ## Automated tests (one command)
 
 จาก root repository ติดตั้ง Node.js 22+ และ Docker Compose v2; รัน:

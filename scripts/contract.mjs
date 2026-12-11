@@ -118,6 +118,9 @@ try{
  await post('manageResource',200,{target:current.sku,version:current.config_version,reason:'contract no-op',values:{name:current.name,price_satang:current.price_satang,stock_delta:0,active:current.active}},superHeaders,{resource:'products'});
  await post('adminLogout',200,{},superHeaders);
  await post('adminLogout',200,{},adminHeaders);
+ await post('resetTestData',403,undefined,{Origin:'https://invalid.example'});
+ await post('resetTestData',200);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM orders')).rows[0].n,0);
  assert.deepEqual([...operations.keys()].filter(id=>!seen.has(id)),[],'uncovered operations');
  clean=true;console.log('PASS '+cases+' live responses covering '+seen.size+'/'+operations.size+' documented operations (selected status cases)');
 }finally{

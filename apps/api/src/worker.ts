@@ -1,3 +1,4 @@
+import {withResetGate} from './testing/reset.js';
 // Separate process/container; reuses tested migration and payment expiry/refund logic.
 import pg from 'pg';
 import {safeError} from './http/security.js';
@@ -21,10 +22,13 @@ db.on('error',err=>log.error({err},'worker postgres pool'));
 try{await runMigrations(db,log);await runSeed(db,log);}
 catch(err){log.error({err},'worker startup failed');process.exit(1);}
 const stopNotifications=startOrderNotifications(config.databaseUrl,config.redisUrl,log);
-const stopPayments=startPaymentBackground(db,config.mockPayUrl,config.paymentWebhookSecret,log);
-const stopFulfillment=config.fulfillmentEnabled?startFulfillment(db,config.mockGameUrl,log):async()=>{};
+const gate=config.appEnv==='test'?new pg.Pool({connectionString:config.databaseUrl,max:2}):undefined;
+gate?.on('error',err=>log.error({err},'test gate pool error'));
+const guard=async (fn:()=>Promise<void>)=>{if(gate)await withResetGate(gate,false,()=>undefined,async()=>{await fn();});else await fn();};
+const stopPayments=startPaymentBackground(db,config.mockPayUrl,config.paymentWebhookSecret,log,guard);
+const stopFulfillment=config.fulfillmentEnabled?startFulfillment(db,config.mockGameUrl,log,guard):async()=>{};
 log.info({fulfillment_enabled:config.fulfillmentEnabled},'worker started');
 let stopping=false;
-async function shutdown(){if(stopping)return;stopping=true;await Promise.all([stopPayments(),stopFulfillment(),stopNotifications()]);await db.end();}
+async function shutdown(){if(stopping)return;stopping=true;await Promise.all([stopPayments(),stopFulfillment(),stopNotifications()]);await db.end();await gate?.end();}
 process.on('SIGTERM',()=>void shutdown());
 process.on('SIGINT',()=>void shutdown());

@@ -47,7 +47,10 @@ try{
  started=true;docker('up','-d','--build');docker('up','-d','--force-recreate','proxy');
  await ready(base+'/readyz');await ready(base+'/metrics/api-1');await ready(base+'/metrics/api-2');await ready(base+'/web-healthz');await ready(env.P0_TEST_MOCK_URL+'/healthz');await ready(env.P0_TEST_GAME_URL+'/healthz');await ready(env.P0_TEST_MAILPIT_URL+'/api/v1/messages');
  docker('exec','-T','proxy','nginx','-t');node('scripts/p0-compose-smoke.mjs');node('scripts/p1-security.mjs');node('apps/api/scripts/p2-metrics.mjs');
- if(process.argv.includes('--a11y-only')){
+ node('apps/api/scripts/p4-reset.mjs');
+ if(process.argv.includes('--reset-only')){
+  console.log('ALL TARGETED RESET CHECKS PASSED');
+ }else if(process.argv.includes('--a11y-only')){
   node('apps/web/scripts/p3-a11y.mjs');console.log('ALL TARGETED ACCESSIBILITY CHECKS PASSED');
  }else if(process.argv.includes('--management-only')){
   node('apps/web/scripts/p3-management.mjs');console.log('ALL TARGETED MANAGEMENT CHECKS PASSED');

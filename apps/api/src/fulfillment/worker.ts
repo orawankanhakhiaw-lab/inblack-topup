@@ -125,11 +125,11 @@ export async function fulfillOne(db:Pool,url:string,log:Log):Promise<boolean>{
   c.release(broken); // destroy a broken connection so session lock cannot leak
  }
 }
-export function startFulfillment(db:Pool,url:string,log:Log){
+export function startFulfillment(db:Pool,url:string,log:Log,guard:(fn:()=>Promise<void>)=>Promise<void>=fn=>fn()){
  let active:Promise<void>|undefined;
  const timer=setInterval(()=>{
   if(active)return;
-  active=(async()=>{await fulfillOne(db,url,log);})().catch(err=>log.error({err},'worker tick failed')).finally(()=>{active=undefined;});
+  active=guard(async()=>{await fulfillOne(db,url,log);}).catch(err=>log.error({err},'worker tick failed')).finally(()=>{active=undefined;});
  },500);
  return async()=>{clearInterval(timer);await active;};
 }

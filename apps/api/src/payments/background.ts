@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 import { expireOne } from './process-payment.js';
 
-export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,log:{error:(obj:object,msg:string)=>void}){
+export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,log:{error:(obj:object,msg:string)=>void},guard:(fn:()=>Promise<void>)=>Promise<void>=fn=>fn()){
   let running=false;
   let pending:Promise<void>|undefined;
   async function tick(){
@@ -22,7 +22,7 @@ export function startPaymentBackground(db:Pool,providerUrl:string,secret:string,
   const timer=setInterval(()=>{
     if(running)return;
     running=true;
-    pending=tick().catch(err=>log.error({err},'payment background error')).finally(()=>{running=false;});
+    pending=guard(tick).catch(err=>log.error({err},'payment background error')).finally(()=>{running=false;});
   },1000);
   return async()=>{clearInterval(timer);await pending;};
 }

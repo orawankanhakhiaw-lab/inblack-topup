@@ -17,10 +17,24 @@ await db.query(`CREATE SCHEMA IF NOT EXISTS mock_game;
  reference text NOT NULL,game_uid text NOT NULL,sku text NOT NULL,qty integer NOT NULL CHECK(qty>0),
  outcome text NOT NULL CHECK(outcome IN ('SUCCESS','FAILED')),created_at timestamptz NOT NULL DEFAULT now());
  CREATE INDEX IF NOT EXISTS attempts_reference_idx ON mock_game.attempts(reference);`);
+// Test-only shared reset gate; separate connection pool from business work.
+const gate=process.env.APP_ENV==='test'?new pg.Pool({connectionString:process.env.DATABASE_URL,max:3}):null;
+gate?.on('error',()=>console.error('test reset gate database error'));
+async function guarded(busy,work){
+ if(!gate)return work();
+ const c=await gate.connect();let held=false,broken=false;
+ try{
+  try{held=(await c.query('SELECT pg_try_advisory_lock_shared(184062901, 1) AS ok')).rows[0]?.ok===true;}catch(e){broken=true;throw e;}
+  return held?await work():busy();
+ }finally{
+  if(held){try{if(!(await c.query('SELECT pg_advisory_unlock_shared(184062901, 1) AS ok')).rows[0]?.ok)broken=true;}catch{broken=true;}}
+  c.release(broken);
+ }
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function send(res,status,value){if(res.destroyed)return;res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'});res.end(JSON.stringify(value));}
 async function read(req){let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>65536)throw Error('body too large');chunks.push(c);}return JSON.parse(Buffer.concat(chunks).toString());}
-const server=createServer(async(req,res)=>{
+const handle=async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&url.pathname==='/healthz')return send(res,200,{status:'ok'});
@@ -47,6 +61,10 @@ const server=createServer(async(req,res)=>{
   }
   return send(res,404,{error:'not found'});
  }catch(e){console.error('mock-game request error');send(res,500,{error:'provider unavailable'});}
+};
+const server=createServer(async(req,res)=>{
+ try{if(req.method==='POST')await guarded(()=>send(res,503,{error:'test reset in progress'}),()=>handle(req,res));else await handle(req,res);}
+ catch{send(res,503,{error:'provider unavailable'});}
 });
 server.listen(Number(process.env.PORT??3000),'0.0.0.0');
-process.on('SIGTERM',()=>{server.close(()=>db.end());});
+process.on('SIGTERM',()=>{server.close(async()=>{await db.end();await gate?.end();});});

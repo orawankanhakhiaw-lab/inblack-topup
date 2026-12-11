@@ -19,6 +19,50 @@ tags:
 - name: Admin
 - name: Simulators
 paths:
+  /api/v1/_test/reset:
+    post:
+      operationId: resetTestData
+      tags: [System]
+      summary: Restore isolated test database and seed data
+      description: Only registered in APP_ENV=test. Destructive, dedicated local test project only. Browser requests are rejected. Active mutations or worker/provider jobs may produce 409; retry once idle. PostgreSQL reseeding is transactional; dedicated Redis DB is flushed.
+      responses:
+        '200':
+          description: Test data reset and seeded
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, seeded]
+                properties:
+                  status:
+                    const: reset
+                  seeded:
+                    const: true
+        '403':
+          description: Browser-origin requests are denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not registered outside test mode
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Active operations; retry when idle
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Reset failed (no success claimed)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /metrics:
     get:
       operationId: prometheusMetrics

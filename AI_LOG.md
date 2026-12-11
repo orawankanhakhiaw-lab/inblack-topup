@@ -140,3 +140,7 @@ AI เคยเพิ่มคำสั่งแสดง image ผ่าน Doc
 ## 2026-12-11 — P4.1 requirements audit / ตรวจเทียบโจทย์
 - AI reviewed the original ten-page brief and baseline source at 3a71ae2, mapped requirements to prior test evidence, identified missing reset endpoint, cross-service correlation and other partial requirements, and distinguished optional bonuses. / AI ช่วยตรวจโจทย์จริง 10 หน้า เทียบโค้ด หลักฐาน และจัดลำดับงานที่เหลือ ไม่อ้างว่าทดสอบใหม่
 - Developer supplied screenshot of Actions #8 green for 3a71ae2 (5m 04s). Updated stale README/checklist statements; no new application code or test result claimed. See docs/P4-requirements-audit.md. / อ้างผล CI จากภาพจริงของผู้พัฒนา ไม่สร้างกรณี AI ผิดเพิ่มเติมขึ้นเอง
+
+## 2026-12-11 — P4.2 test-only reset / API ล้างข้อมูลทดสอบ
+- AI implemented explicit test-mode route, shared/exclusive advisory gate across cooperating mutators, isolated SQL reseed and Redis flush; documented that test-mode access is network-scoped, not authentication, and SQL/Redis are not atomically distributed. / AI ช่วยเพิ่ม endpoint พร้อมประตูล็อกข้าม service และข้อจำกัดการล้างสองระบบ
+- Typecheck/lint/OpenAPI (38 operations, 158 schemas) and 116 API cases passed in workspace using Node loader because tsx CLI IPC returned EPERM. Docker unavailable; new target and full CI not verified until developer runs them. / บันทึกผลจริง ไม่อ้างผล Docker หรือ CI ล่วงหน้า

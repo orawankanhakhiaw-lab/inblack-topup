@@ -41,6 +41,8 @@ Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Window
 ## P4 audit / ตรวจโจทย์ต้นฉบับ
 See [P4.1 requirements audit](P4-requirements-audit.md) for outstanding mandatory gaps (reset route, crash evidence, log correlation, HSTS, design, SSG/ISR and product performance). Jaeger/native app/public deployment are optional bonuses.
 
+- Test-only reset: implemented, local unit/type/spec/lint passed; isolated live test and new CI pending. / มี API แล้ว รอยืนยัน Docker จริง: [P4.2](P4-reset-test.md).
+
 ## Final sign-off / ตรวจครั้งสุดท้าย
 - [ ] Full Windows `npm test` and clean isolated shutdown passed.
 - [ ] Final commit pushed; GitHub Actions verified for same SHA.

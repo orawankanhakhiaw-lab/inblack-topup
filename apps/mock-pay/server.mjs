@@ -17,6 +17,20 @@ await db.query(`CREATE SCHEMA IF NOT EXISTS mock_pay;
  CREATE TABLE IF NOT EXISTS mock_pay.deliveries(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  event_id text NOT NULL REFERENCES mock_pay.ledger(event_id),attempts integer NOT NULL DEFAULT 0,
  next_at timestamptz NOT NULL DEFAULT now(),state text NOT NULL DEFAULT 'PENDING');`);
+// Test-only shared reset gate; separate connection pool from business work.
+const gate=process.env.APP_ENV==='test'?new pg.Pool({connectionString:process.env.DATABASE_URL,max:3}):null;
+gate?.on('error',()=>console.error('test reset gate database error'));
+async function guarded(busy,work){
+ if(!gate)return work();
+ const c=await gate.connect();let held=false,broken=false;
+ try{
+  try{held=(await c.query('SELECT pg_try_advisory_lock_shared(184062901, 1) AS ok')).rows[0]?.ok===true;}catch(e){broken=true;throw e;}
+  return held?await work():busy();
+ }finally{
+  if(held){try{if(!(await c.query('SELECT pg_advisory_unlock_shared(184062901, 1) AS ok')).rows[0]?.ok)broken=true;}catch{broken=true;}}
+  c.release(broken);
+ }
+}
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function send(res,status,body,type='application/json'){res.writeHead(status,{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'});res.end(type==='application/json'?JSON.stringify(body):body);}
 function valid(id,amount){return typeof id==='string' && /^ORD-\d{13}-\d{3}$/.test(id) && Number.isInteger(amount)&&amount>=0&&amount<=2147483647;}
@@ -54,12 +68,13 @@ let ticking=false;
 const tick=setInterval(async()=>{
  if(ticking)return;ticking=true;
  try{
+  await guarded(()=>undefined,async()=>{
   // Lease delivery; if process is killed before ACK, next attempt can safely replay.
   await db.query("UPDATE mock_pay.deliveries SET state='DEAD' WHERE state='PENDING' AND attempts>=8 AND next_at<=now()");
   const {rows}=await db.query(`UPDATE mock_pay.deliveries SET attempts=attempts+1,next_at=now()+interval '30 seconds'
    WHERE id IN (SELECT id FROM mock_pay.deliveries WHERE state='PENDING' AND attempts<8 AND next_at<=now() ORDER BY id LIMIT 10 FOR UPDATE SKIP LOCKED)
    RETURNING id,event_id,attempts`);
-  await Promise.all(rows.map(async job=>{
+  const results=await Promise.allSettled(rows.map(async job=>{
     const e=(await db.query('SELECT event_id,type,order_id,amount_satang,occurred_at,reference FROM mock_pay.ledger WHERE event_id=$1',[job.event_id])).rows[0];
     const {reference,...event}=e;
     const raw=JSON.stringify({...event,currency:'THB',occurred_at:e.occurred_at.toISOString(),...(e.type==='payment.refunded'&&reference.startsWith('admin:')?{reference}:{})});
@@ -68,9 +83,11 @@ const tick=setInterval(async()=>{
     await db.query("UPDATE mock_pay.deliveries SET state=$2,next_at=now()+($3::int*interval '1 second') WHERE id=$1",[job.id,ok?'DELIVERED':job.attempts>=8?'DEAD':'PENDING',Math.min(2**(job.attempts-1),60)]);
     console.log(JSON.stringify({event_id:job.event_id,attempt:job.attempts,delivered:ok}));
   }));
+  if(results.some(r=>r.status==='rejected'))throw Error('provider delivery failed');
+  });
  }catch(e){console.error('delivery loop error');}finally{ticking=false;}
 },500);
-const server=createServer(async(req,res)=>{
+const handle=async(req,res)=>{
  try{
   const u=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&u.pathname==='/healthz')return send(res,200,{status:'ok'});
@@ -102,11 +119,15 @@ const server=createServer(async(req,res)=>{
   }
   send(res,404,{error:'not found'});
  }catch(e){console.error('mock-pay request rejected');send(res,400,{error:'request rejected'});}
+};
+const server=createServer(async(req,res)=>{
+ try{if(req.method==='POST')await guarded(()=>send(res,503,{error:'test reset in progress'}),()=>handle(req,res));else await handle(req,res);}
+ catch{send(res,503,{error:'provider unavailable'});}
 });
 server.listen(Number(process.env.PORT??3000),'0.0.0.0');
 process.on('SIGTERM',async()=>{
  clearInterval(tick);
  await new Promise(resolve=>server.close(resolve));
  while(ticking) await new Promise(resolve=>setTimeout(resolve,50));
- await db.end();
+ await db.end();await gate?.end();
 });
