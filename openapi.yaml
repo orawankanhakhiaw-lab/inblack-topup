@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: InBlack Top-Up API
   version: 0.1.0
-  description: P2.2 implementation. Development only. All amounts integer satang. API errors use
+  description: P3.1 implementation. Development only. All amounts integer satang. API errors use
     application/problem+json; Nginx infrastructure errors may be HTML. Local simulator endpoints use their
     own server URLs and JSON error shape. Direct simulator /healthz returns {status:ok}; mock-pay / aliases
     GET /checkout. No report endpoint implemented.
@@ -1187,6 +1187,476 @@ paths:
           type: string
           pattern: ^[1-9][0-9]{0,3}$
           default: '1'
+  /api/v1/admin/logout:
+    post:
+      operationId: adminLogout
+      tags:
+      - Admin
+      summary: Revoke bearer session
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                properties:
+                  ok:
+                    type: boolean
+                additionalProperties: false
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/admin/dashboard:
+    get:
+      operationId: adminDashboard
+      tags:
+      - Admin
+      summary: Live orders/min, accepted gross payments today ICT, queue and dead letter
+        counts
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - orders_last_minute
+                - paid_today_satang
+                - queue_depth
+                - dead_letters
+                properties:
+                  orders_last_minute:
+                    type: integer
+                  paid_today_satang:
+                    type: string
+                  queue_depth:
+                    type: integer
+                  dead_letters:
+                    type: integer
+                additionalProperties: false
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/admin/orders:
+    get:
+      operationId: adminOrders
+      tags:
+      - Admin
+      summary: Keyset pagination ordered by created_at and id; ICT date filters inclusive;
+        exact search order ID, email or UID (viewer ID only)
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - email
+                      - game_uid
+                      - status
+                      - total_satang
+                      - paid_satang
+                      - refunded_satang
+                      - created_at
+                      properties:
+                        id:
+                          type: string
+                        email:
+                          type: string
+                        game_uid:
+                          type: string
+                        status:
+                          type: string
+                        total_satang:
+                          type: integer
+                        paid_satang:
+                          type: integer
+                        refunded_satang:
+                          type: integer
+                        created_at:
+                          type: string
+                          format: date-time
+                      additionalProperties: false
+                  next_cursor:
+                    type: string
+                    nullable: true
+                additionalProperties: false
+        '400':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: limit
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        schema:
+          type: string
+  /api/v1/admin/orders/{id}:
+    get:
+      operationId: adminOrderDetail
+      tags:
+      - Admin
+      summary: Order and delivery history; viewer PII masked
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - email
+                - game_uid
+                - status
+                - total_satang
+                - paid_satang
+                - refunded_satang
+                - created_at
+                - subtotal_satang
+                - discount_satang
+                - fee_satang
+                - net_satang
+                - vat_satang
+                - pending_refund_satang
+                - payment_method
+                - items
+                - events
+                - payments
+                - fulfillment
+                - game_attempts
+                properties:
+                  id:
+                    type: string
+                  email:
+                    type: string
+                  game_uid:
+                    type: string
+                  status:
+                    type: string
+                  total_satang:
+                    type: integer
+                  paid_satang:
+                    type: integer
+                  refunded_satang:
+                    type: integer
+                  created_at:
+                    type: string
+                    format: date-time
+                  subtotal_satang:
+                    type: integer
+                  discount_satang:
+                    type: integer
+                  fee_satang:
+                    type: integer
+                  net_satang:
+                    type: integer
+                  vat_satang:
+                    type: integer
+                  pending_refund_satang:
+                    type: integer
+                  payment_method:
+                    type: string
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  payments:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  fulfillment:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  game_attempts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                additionalProperties: false
+        '400':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: adminAuditLogs
+      tags:
+      - Admin
+      summary: Support and higher; latest 100 rows, before ID optional
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                additionalProperties: false
+        '400':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: query
+        name: order_id
+        schema:
+          type: string
+      - in: query
+        name: before
+        schema:
+          type: string
+  /api/v1/admin/orders/{id}/retry-fulfillment:
+    post:
+      operationId: adminRetryFulfillment
+      tags:
+      - Admin
+      summary: Support and higher; retry only retained paid partial order with definite
+        failure; uncertain outcome rejected
+      security:
+      - BearerToken: []
+      responses:
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - order_id
+                - status
+                properties:
+                  order_id:
+                    type: string
+                  status:
+                    type: string
+                additionalProperties: false
+        '400':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem details
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+              additionalProperties: false
 components:
   securitySchemes:
     BearerToken:

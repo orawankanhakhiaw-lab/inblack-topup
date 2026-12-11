@@ -85,3 +85,6 @@ Inspect http://localhost:8080/metrics or fixed target /metrics/api-1 and /metric
 ## CI test suite (P2.3)
 
 From repository root run npm ci, then npm test. Dedicated Compose project inblack-ci-* and fixed alternate ports; existing main stack is not touched. A busy alternate port aborts before creating services. Integration suites run sequentially and reset only test database; suite removes only its own project and volumes. Failure prints service status and bounded logs. See [CI test](docs/P2-ci-test.md).
+
+## P3.1 Admin console
+Use /admin and the test credentials in README. Session token stays in browser memory; reload means login again. Dashboard refreshes every 5 seconds. For 100k query benchmarks and safe retry fixtures run the isolated targeted check in [P3-admin-test](docs/P3-admin-test.md). Never run fixture mutation/truncation against main stack. For an uncertain provider outcome, retry is deliberately denied; inspect settlement/provider records before deciding next steps. Do not force status changes or retry a successful line.

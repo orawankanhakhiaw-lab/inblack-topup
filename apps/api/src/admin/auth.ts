@@ -12,11 +12,21 @@ export async function login(db:Pool,email:string,password:string){
  await db.query('INSERT INTO admin_sessions(token_hash,admin_id) VALUES($1,$2)',[hash(token),a.id]);
  return {access_token:token,token_type:'Bearer',expires_in:28800,role:a.role};
 }
-export async function requireFinance(db:Pool,header:unknown):Promise<Admin>{
+export async function requireAdmin(db:Pool,header:unknown):Promise<Admin>{
  if(typeof header!=='string'||!/^Bearer [a-f0-9]{64}$/.test(header))throw new HttpError(401,'UNAUTHORIZED','valid admin session required');
  const a=(await db.query<Admin>(`SELECT a.id,a.role FROM admin_sessions s JOIN admin_users a ON a.id=s.admin_id
  WHERE s.token_hash=$1 AND s.expires_at>now() AND a.active`,[hash(header.slice(7))])).rows[0];
  if(!a)throw new HttpError(401,'UNAUTHORIZED','valid admin session required');
+ return a;
+}
+
+export async function requireFinance(db:Pool,header:unknown):Promise<Admin>{
+ const a=await requireAdmin(db,header);
  if(!['finance','superadmin'].includes(a.role))throw new HttpError(403,'FORBIDDEN','finance role required');
  return a;
+}
+export async function logout(db:Pool,header:unknown){
+ await requireAdmin(db,header);
+ await db.query('DELETE FROM admin_sessions WHERE token_hash=$1',[hash((header as string).slice(7))]);
+ return {ok:true};
 }

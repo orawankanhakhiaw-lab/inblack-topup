@@ -106,3 +106,8 @@
 - AI implemented localized Thai/English routes and labels with legacy routes retained, explicit language switching, canonical/hreflang, live Product/Offer JSON-LD, dynamic OG image, sitemap and robots, plus read-only HTTP and Playwright regression checks in CI.
 - Decision: preserve request-specific nonce CSP and live SSR instead of falsely claiming SSG/ISR or relaxing script permissions. No public deployment or Lighthouse score claimed.
 - Windows verification pending.
+
+## 2026-12-11 — P3.1 Admin dashboard
+- Implemented indexed keyset pagination, viewer masking and search restrictions, live dashboard, detail/audit/webhook/game history, in-memory admin session/logout, conservative manual retry and two-step refund. Added isolated 100k benchmark and API/browser tests.
+- Recovered README Thai text corrupted by Windows PowerShell encoding; UTF-8 BOM retained.
+- Actual local DB/Fastify/Next/Chromium verification passed; Windows Compose pending. No claim of superadmin management CRUD or reconciliation.

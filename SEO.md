@@ -18,7 +18,7 @@ Local development demo, not a public deployment. P2.4 implements localized, craw
 | Mobile | 320px browser checks; keyboard focus, reduced motion, OS dark/light CSS |
 | Accessibility | Labels, errors and live timeline; no formal WCAG 2.2 AA audit |
 | Lighthouse | Not measured; no score claimed |
-| Admin UI | Not implemented; future admin pages must also set noindex and enforce auth |
+| Admin UI | /admin noindex,nofollow and no-store; data APIs require active admin bearer session |
 
 Configure PUBLIC_SITE_URL as an HTTP(S) origin (no path/query/credentials), default http://localhost:8080 for the local demo. Canonical links do not trust incoming Host headers. Set the actual HTTPS origin only when deploying.
 

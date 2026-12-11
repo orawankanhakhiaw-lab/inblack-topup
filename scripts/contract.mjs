@@ -77,6 +77,10 @@ try{
  await post('paymentWebhook',200,event,{'X-IBH-Signature':'t='+t+',v1='+sig});
  await post('adminLogin',401,{email:'finance@example.com',password:'wrong'});
  adminToken=(await post('adminLogin',200,{email:'finance@example.com',password:'Finance#2026-test'})).value.access_token;
+ const adminHeaders={Authorization:'Bearer '+adminToken};
+ await get('adminDashboard',200,{headers:adminHeaders});await get('adminOrders',200,{headers:adminHeaders,query:'?status=COMPLETED'});
+ await get('adminOrderDetail',200,{headers:adminHeaders,params});await get('adminAuditLogs',200,{headers:adminHeaders});
+ await post('adminRetryFulfillment',409,{reason:'not eligible'},{...adminHeaders,'Idempotency-Key':randomUUID()},params);
  await post('refundOrder',401,{amount_satang:order.total_satang,reason:'contract'}, {'Idempotency-Key':randomUUID()},params);
  await post('refundOrder',202,{amount_satang:order.total_satang,reason:'contract'},{Authorization:'Bearer '+adminToken,'Idempotency-Key':randomUUID()},params);
  await waitStatus(id,'REFUNDED');await waitDeliveries();
@@ -98,6 +102,7 @@ try{
  await get('listMyOrders',401,{query:'?tab=past'});await get('listMyOrders',200,{query:'?tab=past',headers:sessionHeaders});
  await post('logoutCustomer',403,{}, {...origin,...sessionHeaders});
  await post('logoutCustomer',200,{}, {...origin,...sessionHeaders,'X-CSRF-Token':session.csrf_token});
+ await post('adminLogout',200,{},adminHeaders);
  assert.deepEqual([...operations.keys()].filter(id=>!seen.has(id)),[],'uncovered operations');
  clean=true;console.log('PASS '+cases+' live responses covering '+seen.size+'/'+operations.size+' documented operations (selected status cases)');
 }finally{
