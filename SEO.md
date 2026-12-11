@@ -42,3 +42,6 @@ See [P2 SEO checks](docs/P2-seo-test.md). No orders are created by this test. Fo
 Resolve nonce vs static public-page caching with a deliberately designed alternative CSP and verified security; complete manual accessibility and real-user performance audits. No public hosting or indexing result is claimed.
 
 See [P3.4 before/after audit / รายงานก่อน–หลัง](docs/P3-a11y-test.md). Results are lab samples, not field metrics or certification.
+
+## P4.5 / การปรับ SEO
+Product metadata/body share a request-local detail fetch; OG fetches only the requested slug. SSR/no-store retained for nonce CSP; full-page SSG/ISR remains an explicit gap. No new Lighthouse score yet. / ลดข้อมูลที่ดึงเฉพาะสินค้าที่ต้องการ แต่ยังไม่ทำ SSG/ISR และยังไม่ยืนยันคะแนนใหม่ ดู [P4.5](docs/P4-remaining-test.md).

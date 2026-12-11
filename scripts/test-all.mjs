@@ -35,7 +35,7 @@ if(!process.argv.includes('--stack-only')){
  console.log('=== UNIT ===');npmRun('apps/api',['test']);
  npmRun('apps/web',['exec','--','playwright','install','chromium']);
 }
-run(process.execPath,['--test','scripts/verify-build-images.test.mjs']);
+run(process.execPath,['--test','scripts/verify-build-images.test.mjs','apps/web/scripts/wait-worker-exit.test.mjs']);
 console.log('=== INTEGRATION (isolated '+project+') ===');
 let started=false;
 try{
@@ -50,6 +50,10 @@ try{
  node('apps/api/scripts/p4-reset.mjs');
  if(process.argv.includes('--reset-only')){
   console.log('ALL TARGETED RESET CHECKS PASSED');
+ }else if(process.argv.includes('--remaining-only')){
+  node('apps/api/scripts/p4-receipt.mjs');node('apps/web/scripts/p2-seo.mjs');node('apps/web/scripts/p4-reliability.mjs');
+  node('apps/web/scripts/p3-a11y.mjs');
+  console.log('ALL TARGETED REMAINING CHECKS PASSED (see Lighthouse scores separately)');
  }else if(process.argv.includes('--reliability-only')){
   node('apps/web/scripts/p4-reliability.mjs');console.log('ALL TARGETED RELIABILITY CHECKS PASSED');
  }else if(process.argv.includes('--a11y-only')){
@@ -62,7 +66,7 @@ try{
   node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');
   console.log('ALL TARGETED ADMIN CHECKS PASSED');
  }else{
- node('apps/web/scripts/p4-reliability.mjs');
+ node('apps/api/scripts/p4-receipt.mjs');node('apps/web/scripts/p4-reliability.mjs');
  // 500 simultaneous calls from inside Docker network, avoiding Windows host NAT resets.
  const concurrency=readFileSync('apps/api/scripts/p0-concurrency.mjs','utf8');
  run('docker',['compose','-f','docker-compose.yml','-p',project,'exec','-T','-e','P0_TEST_CONFIRM=DISPOSABLE_DATABASE','-e','P0_TEST_NETWORK=compose','-e','P0_TEST_BASE_URL=http://proxy','-e','P0_TEST_DATABASE_URL=postgres://inblack:inblack_dev_password@postgres:5432/inblack','worker','node','--input-type=module','-'],{input:concurrency,stdio:['pipe','inherit','inherit']});

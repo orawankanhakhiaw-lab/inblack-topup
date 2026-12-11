@@ -20,6 +20,8 @@ async function transition(c: PoolClient, o: Order, to: OrderStatus, reason: stri
   await c.query(`INSERT INTO order_events(order_id,seq,from_status,to_status,actor_type,actor_id,reason,metadata)
     SELECT $1,coalesce(max(seq),0)+1,$2,$3,$4,$5,$6,jsonb_build_object('event_id',$7::text)
     FROM order_events WHERE order_id=$1`, [o.id,t.from,t.to,t.actor.type,t.actor.id,t.reason,eventId]);
+  // Same transaction as the verified PAID transition; replay cannot enqueue twice.
+  if(to==='PAID')await c.query('INSERT INTO receipt_jobs(order_id) VALUES($1) ON CONFLICT DO NOTHING',[o.id]);
   o.status = to;
 }
 

@@ -65,3 +65,6 @@ Reset endpoint implemented in code; 116 unit cases, lint, API typecheck and Open
 
 ## P4.3 update / ความคืบหน้า
 P4.2 Windows targeted reset passed, commit 1f57ff6. Added explicit worker kill/restart scenario, stored product HTML tests, HSTS response header and order correlation. Live evidence pending; HTTP demo does not supply TLS. See [P4.3 test](P4-reliability-test.md).
+
+## P4.5 update / ความคืบหน้า
+P4.3 Windows passed at 9739067 (137, 8345ms, one attempt); receipt implemented, pending Mailpit. Full-page SSG/ISR and new product performance remain open; Figma separate and original deliverable compliance not yet verified. / ดู [P4.5](P4-remaining-test.md).

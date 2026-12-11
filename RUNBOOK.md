@@ -102,3 +102,6 @@ Run node scripts/test-all.mjs --stack-only --a11y-only after installing locked w
 
 ## P3.5 Final verification / ตรวจงานรอบสุดท้าย
 Follow [P3.5](docs/P3-final-test.md) from the repository root. Run the full suite sequentially, not alongside another test project. / รันชุดตรวจทั้งหมดทีละรอบจาก root และตรวจผล GitHub Actions ของ commit เดียวกับที่ส่ง.
+
+## P4.5 receipt / ใบเสร็จ
+Worker uses receipt_jobs (PENDING/SENT/DEAD). Inspect counts by state; avoid manual replay without checking Mailpit because SMTP delivery is at-least-once. / ตรวจสถานะงานส่งใบเสร็จ ไม่สั่งส่งซ้ำโดยไม่ตรวจกล่องจดหมาย ดู [P4.5](docs/P4-remaining-test.md).

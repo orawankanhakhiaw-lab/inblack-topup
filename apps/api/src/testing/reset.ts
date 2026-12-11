@@ -44,7 +44,7 @@ export function registerMutationGate(app:FastifyInstance,pool:Pool){
 // Seed from scratch, including changed product configs and rotated admin passwords.
 export const RESET_SQL=`TRUNCATE public.management_audit_logs,public.reconciliation_runs,public.admin_audit_logs,
  public.admin_sessions,public.customer_sessions,public.customer_otp,public.idempotency_keys,
- public.fulfillment_dead_letters,public.fulfillment_jobs,public.payment_events,public.payment_refund_jobs,
+ public.fulfillment_dead_letters,public.fulfillment_jobs,public.payment_events,public.payment_refund_jobs,public.receipt_jobs,
  public.order_events,public.order_items,public.orders,public.products,public.vouchers,public.admin_users,
  mock_game.attempts,mock_pay.deliveries,mock_pay.ledger RESTART IDENTITY`;
 export async function resetData(c:PoolClient,redis:Pick<Redis,'flushdb'>,seed:string):Promise<void>{

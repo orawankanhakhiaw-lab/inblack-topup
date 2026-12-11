@@ -2,13 +2,13 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {headers} from 'next/headers';
 import {cache} from 'react';
-import {loadProducts} from '../catalog';
+import {loadProduct} from '../catalog';
 import {LiveStock} from '../components/LiveStock';
 import {LanguageLinks} from '../components/LanguageLinks';
 import {money} from '../store';
 import {localized,type Lang} from '../i18n';
 import {productMetadata,productJsonLd,safeJson} from '../seo';
-const findProduct=cache(async(slug:string)=>{const products=await loadProducts();return products===null?null:products.find(p=>p.slug===slug);});
+const findProduct=cache(loadProduct);
 export async function detailMetadata(lang:Lang,slug:string){
  const p=await findProduct(slug);
  if(p===undefined)notFound();

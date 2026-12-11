@@ -1,10 +1,10 @@
 import {ImageResponse} from 'next/og';
-import {loadProducts} from '../../catalog';
+import {loadProduct} from '../../catalog';
 import {price} from '../../seo';
 export const dynamic='force-dynamic';
 export async function GET(_request:Request,{params}:{params:Promise<{slug:string}>}){
- const {slug}=await params,products=await loadProducts(),p=products?.find(x=>x.slug===slug);
- if(!products)return new Response('Catalog unavailable',{status:503});
+ const {slug}=await params,p=await loadProduct(slug);
+ if(p===null)return new Response('Catalog unavailable',{status:503});
  if(!p)return new Response('Not found',{status:404});
  return new ImageResponse(<div style={{display:'flex',flexDirection:'column',justifyContent:'center',width:'100%',height:'100%',background:'#183a29',color:'#fff',padding:72}}>
   <div style={{display:'flex',fontSize:32,color:'#bde75b'}}>INBLACK / GAME STORE</div>

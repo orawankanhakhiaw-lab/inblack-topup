@@ -148,3 +148,6 @@ AI เคยเพิ่มคำสั่งแสดง image ผ่าน Doc
 ## P4.3 — 2026-12-11 / การกู้คืน Worker และความปลอดภัย
 AI added a test-only bounded pause, a real container kill/restart test, product-name XSS browser checks, a stable order correlation ID, and HSTS header. Existing suites remain in the runner. / AI เพิ่มชุดทดสอบการหยุด Worker จริงและตรวจว่าไม่เติมซ้ำ เพิ่มรหัสเชื่อม log พร้อมตรวจการแสดง HTML เป็นข้อความ โดยไม่ลดความเข้มงวดของ CSP
 Limitation / ข้อจำกัด: Docker unavailable in authoring workspace; Windows/CI results pending. HSTS on loopback HTTP is not TLS enforcement.
+
+## P4.5 — 2026-12-11
+Added transactional receipt outbox and focused product fetch; retained nonce SSR and UI. Local checks/build passed; no real Docker or Lighthouse result claimed. / เพิ่มงานใบเสร็จแบบ durable และลดการดึงข้อมูล คง CSP เดิม ไม่อ้างผล Docker ที่ยังไม่ได้รัน

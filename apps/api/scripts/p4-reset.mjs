@@ -13,7 +13,7 @@ const req=async(url,status,body,headers={})=>{
 const reset=async()=>assert.deepEqual(await req(base+path,200),{status:'reset',seeded:true});
 const body={items:[{sku:'DIAMOND-1000',quantity:1},{sku:'FLASH-SKIN-01',quantity:1}],voucher_code:'SAVE10',payment_method:'PROMPTPAY',email:'reset-'+randomUUID()+'@example.test',game_uid:'RESET-1234'};
 const headers={'Idempotency-Key':randomUUID()};
-const tables=['management_audit_logs','reconciliation_runs','admin_audit_logs','admin_sessions','customer_sessions','customer_otp','idempotency_keys','fulfillment_dead_letters','fulfillment_jobs','payment_events','payment_refund_jobs','order_events','order_items','orders','mock_game.attempts','mock_pay.deliveries','mock_pay.ledger'];
+const tables=['management_audit_logs','reconciliation_runs','admin_audit_logs','admin_sessions','customer_sessions','customer_otp','idempotency_keys','fulfillment_dead_letters','fulfillment_jobs','payment_events','payment_refund_jobs','receipt_jobs','order_events','order_items','orders','mock_game.attempts','mock_pay.deliveries','mock_pay.ledger'];
 async function verifyEmpty(){
  for(const t of tables)assert.equal((await db.query('SELECT count(*)::int AS n FROM '+t)).rows[0].n,0,t);
  const rows=(await db.query('SELECT sku,price_satang,stock,active,config_version FROM products ORDER BY sku')).rows;
