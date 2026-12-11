@@ -21,8 +21,8 @@ Status as of 11 Dec 2026 / สถานะ ณ 11 ธ.ค. 2569: targeted Window
 | Settlement / ตรวจยอด | [P3.2](P3-reconciliation-test.md): six discrepancy categories, read-only report | Targeted passed |
 | Superadmin / จัดการระบบ | [P3.3](P3-management-test.md) | Targeted passed |
 | Accessibility/Lighthouse / การเข้าถึง | [P3.4](P3-a11y-test.md): 16 Windows samples, zero violations, real scores | Automated sample only |
-| Final integration/E2E + API contract / ทดสอบรวม | [P3.5](P3-final-test.md) | Pending final Windows run |
-| GitHub CI | [.github workflow](../.github/workflows/ci.yml) | Configured; final run pending |
+| Final integration/E2E + API contract / ทดสอบรวม | [P3.5](P3-final-test.md) | Windows P3.5 passed; CI image fix rerun pending |
+| GitHub CI | [.github workflow](../.github/workflows/ci.yml) | f5062a5 failed at image listing; fix pending verification |
 | Design export / ไฟล์ออกแบบ | Claude Design HTML/PDF in design/ | Pending developer export |
 
 ## Required deliverables / ไฟล์ส่งงาน

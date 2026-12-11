@@ -129,3 +129,10 @@ AI วัดจริงก่อนและหลัง แก้ชื่อ�
 - AI corrected stale documentation about reconciliation and P3.4 Windows results. Actual Windows audit: sixteen axe samples with zero violations; Lighthouse performance 76 (TH home), 87 (EN product); both accessibility and SEO 100.
 - Full Docker regression and GitHub Actions of final revision are not yet observed. Do not use targeted tests as proof of the full suite. Claude Design export remains the developer's responsibility.
 - AI ช่วยแก้สัญญา API จาก 3.0.3 เป็น 3.1.0 โดยไม่เปลี่ยน logic ธุรกิจ ตรวจ schema 153 รายการใน 37 operations และ unit test 109 รายการผ่านใน workspace. แก้เอกสารสถานะที่ล้าสมัยและบันทึกคะแนน Windows ตามจริง ยังไม่อ้างผล full regression หรือ GitHub Actions จนกว่าจะตรวจยืนยัน และผู้พัฒนาต้อง export Claude Design เอง.
+
+
+## 2026-12-11 — GitHub Actions image inspection correction / แก้ CI
+
+AI previously appended `docker compose images` after a rebuild. Windows passed, but the developer's GitHub Actions #7 log for f5062a5 showed a missing image ID referenced by an existing container. AI replaced that listing with strict inspection of six current project-scoped image tags after the unchanged build; no earlier test was removed. Added simulated positive and negative tests. Root cause of old image removal is not confirmed; remote fix has not yet been verified.
+
+AI เคยเพิ่มคำสั่งแสดง image ผ่าน Docker Compose หลัง build ซ้ำ แม้ Windows ผ่าน แต่ผู้พัฒนาพบ Log GitHub Actions #7 ระบุว่า image ID ของ container เดิมไม่พบ จึงแก้ให้ตรวจ tag ใหม่ครบ 6 รายการโดยตรงและเพิ่ม test จำลองกรณีหาย ไม่ข้ามการทดสอบเดิม ยังไม่ยืนยันสาเหตุที่ image เดิมหายและยังไม่อ้างว่า CI ผ่าน

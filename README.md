@@ -2,7 +2,7 @@
 
 Full Stack Developer internship assignment · ระบบเติมเกมจำลองที่เน้นความถูกต้องของธุรกรรมและการกู้คืนเมื่อระบบล้มเหลว
 
-**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 รอผล full regression และ GitHub Actions ของ revision สุดท้าย. / Targeted tests passed; final full regression and CI status pending. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
+**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 full regression บน Windows ผ่านแล้ว; GitHub Actions ของ f5062a5 ล้มเหลวที่ขั้นตรวจรายการ image หลัง build และกำลังรอยืนยันการแก้ไข. / Windows full regression passed; GitHub Actions f5062a5 failed at post-build image listing; fix awaiting remote verification. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
 
 ## Quick start
 ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย; Node 22.19+ สำหรับ Lighthouse)
@@ -126,7 +126,7 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented and tested on Windows |
 | Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
-| Contract tests / GitHub Actions | Earlier full npm test passed on Windows; final revision full regression and GitHub Actions pending |
+| Contract tests / GitHub Actions | P3.5 full npm test passed on Windows; GitHub Actions fix awaiting verification |
 | Jaeger / distributed tracing | Not implemented |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | TH/EN + hreflang + JSON-LD/OG + sitemap/robots implemented; SSR retained (full-page SSG/ISR pending); tested on Windows |
 | Lighthouse and automated accessibility | Local before/after measured; Windows 16 axe/320px samples passed; Lighthouse 76/87 performance, 100 accessibility/SEO |

@@ -37,7 +37,18 @@ After committing and pushing, open https://github.com/orawankanhakhiaw-lab/inbla
 หลัง push ตรวจที่ Actions เลือก commit เดียวกับงานที่ส่ง บันทึกลิงก์และผลจริง หากยังไม่มีผลให้ระบุว่ายังไม่ยืนยัน
 
 ## Evidence to record / หลักฐานที่ต้องเพิ่มหลังรัน
-- Windows full regression: pending.
-- Final live contract: pending.
-- GitHub Actions final SHA/run URL: pending.
+- Windows full regression on P3.5 before the CI fix: PASS — ALL CI CHECKS PASSED, 6 builds, cleanup 13/13. / ผ่านบน Windows ก่อนแก้ CI.
+- Final live contract: runner reached ALL CI CHECKS PASSED after the contract stage; individual response-count log not supplied. / ชุดรวมผ่านหลังขั้น contract แต่ไม่ได้รับ log จำนวน response แยก.
+- GitHub Actions f5062a5: failed at post-build image listing (No such image); fixed revision pending remote verification. / ยังรอยืนยัน commit ที่แก้ไข.
 - Claude Design export: pending developer's export.
+
+
+## CI image inspection fix — 2026-12-11 / แก้การตรวจ Image ใน CI
+
+- Evidence: GitHub Actions #7 on f5062a5 reached the final build step, then `docker compose images` returned `No such image: sha256:...`. An existing container referenced the reported image ID. The exact mechanism removing that image is not confirmed.
+- หลักฐาน: GitHub Actions #7 มาถึงขั้น build สุดท้ายแล้ว แต่คำสั่งแสดง image ผ่าน container รายงานว่าไม่พบ image ID เดิม ยังไม่ยืนยันกลไกที่ทำให้ ID นั้นหายไป
+- Fix: keep `docker compose build` and inspect all six current project-scoped tags with `docker image inspect --format '{{.Id}}' <project>-<service>:latest`. Existing containers may refer to older images. Any failed inspection still fails CI. All previous integration, E2E, build and cleanup commands remain intact except the image-listing command.
+- วิธีแก้: ตรวจ tag ที่ build ล่าสุดโดยตรงทั้ง api-1, api-2, worker, mock-game, mock-pay, web ไม่อ้างอิง container เดิม ไม่ข้าม test หรือซ่อน error; ถ้าขาด image ใด CI ต้องล้มเหลว
+- Local verification: `node --test scripts/verify-build-images.test.mjs` (2 tests, including a missing-image simulation for every service), syntax, lint, OpenAPI spec and diff checks pass. Docker is unavailable locally; these are simulated command tests, not a real build.
+- ผลตรวจ workspace: ผ่าน test จำลอง 2 รายการ รวมกรณี image หายทีละตัวครบ 6 ตัว, syntax, lint, OpenAPI และ diff; ยังไม่ได้ทดสอบ Docker จริงใน workspace
+- Run `npm test` on Windows, then push the fix and verify a green GitHub Actions run for the new SHA. / รันชุดรวมบน Windows และตรวจ Actions ของ commit ใหม่ก่อนสรุปว่าผ่าน

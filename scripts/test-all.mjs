@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {verifyBuildImages} from './verify-build-images.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));process.chdir(root);
 const project='inblack-ci-'+process.pid+'-'+randomUUID().slice(0,8);
 const ports={PROXY_HOST_PORT:'18080',POSTGRES_HOST_PORT:'15433',MOCK_PAY_HOST_PORT:'18081',MOCK_GAME_HOST_PORT:'18082',MAILPIT_WEB_HOST_PORT:'18025',MAILPIT_SMTP_HOST_PORT:'11025'};
@@ -34,6 +35,7 @@ if(!process.argv.includes('--stack-only')){
  console.log('=== UNIT ===');npmRun('apps/api',['test']);
  npmRun('apps/web',['exec','--','playwright','install','chromium']);
 }
+run(process.execPath,['--test','scripts/verify-build-images.test.mjs']);
 console.log('=== INTEGRATION (isolated '+project+') ===');
 let started=false;
 try{
@@ -68,7 +70,7 @@ try{
  docker('stop','redis');env.P1_SSE_MODE='redis-down';node('apps/api/scripts/p1-sse.mjs');docker('start','redis');env.P1_SSE_MODE='normal';await ready(base+'/readyz');flush();
  suite('scripts/contract.mjs');
  console.log('=== E2E ===');suite('apps/web/scripts/p1-storefront.mjs');suite('apps/web/scripts/p2-otp.mjs');node('apps/web/scripts/p2-seo.mjs');node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');node('apps/web/scripts/p3-reconciliation.mjs');node('apps/web/scripts/p3-management.mjs');run(process.execPath,['apps/web/scripts/p3-a11y.mjs','--axe-only']);
- console.log('=== BUILD IMAGE ===');docker('build');docker('images');
+ console.log('=== BUILD IMAGE ===');docker('build');verifyBuildImages(run,project);
  console.log('ALL CI CHECKS PASSED');
  }
 }catch(e){if(started){try{docker('ps','-a');docker('logs','--tail','100');}catch{}}throw e;}
