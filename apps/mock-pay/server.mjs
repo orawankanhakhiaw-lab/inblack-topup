@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 // Development-only simulated payment provider. Own durable ledger + delivery queue, no writes to orders.
 import {createServer} from 'node:http';
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
@@ -81,7 +82,7 @@ const tick=setInterval(async()=>{
     const t=Math.floor(Date.now()/1000);const sig=createHmac('sha256',secret).update(t+'.'+raw).digest('hex');
     let ok=false;try{const r=await fetch(webhook,{method:'POST',headers:{'content-type':'application/json','X-IBH-Signature':`t=${t},v1=${sig}`},body:raw,signal:AbortSignal.timeout(5000)});ok=r.ok;await r.arrayBuffer();}catch{}
     await db.query("UPDATE mock_pay.deliveries SET state=$2,next_at=now()+($3::int*interval '1 second') WHERE id=$1",[job.id,ok?'DELIVERED':job.attempts>=8?'DEAD':'PENDING',Math.min(2**(job.attempts-1),60)]);
-    console.log(JSON.stringify({event_id:job.event_id,attempt:job.attempts,delivered:ok}));
+    console.log(JSON.stringify({msg:'payment delivery',trace_id:createHash('sha256').update('inblack:order:'+e.order_id).digest('hex').slice(0,32),attempt:job.attempts,delivered:ok}));
   }));
   if(results.some(r=>r.status==='rejected'))throw Error('provider delivery failed');
   });

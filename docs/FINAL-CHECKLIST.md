@@ -49,3 +49,5 @@ See [P4.1 requirements audit](P4-requirements-audit.md) for outstanding mandator
 - [ ] Real Claude Design export added and reviewed.
 - [ ] Review AI_LOG for authentic corrections and be ready to explain invariants.
 - [ ] Developer verifies repository access and sends application personally.
+
+- [ ] P4.3 targeted reliability on real Docker: actual kill/restart, exact provider attempt count, stored XSS, correlation and HSTS header. / รอผลทดสอบจริง ไม่ใช่การรับรอง HTTPS

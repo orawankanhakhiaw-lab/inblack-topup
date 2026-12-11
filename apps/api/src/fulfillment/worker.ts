@@ -1,3 +1,4 @@
+import {orderTraceId} from '../http/trace.js';
 import type {Pool,PoolClient} from 'pg';
 import {buildTransition,type OrderStatus} from '../domain/order-status.js';
 import {release,type Order} from '../payments/process-payment.js';
@@ -62,7 +63,7 @@ async function succeed(c:PoolClient,j:Job){
  });
 }
 // Work on one order using a PostgreSQL session advisory lock across HTTP; no open SQL transaction during HTTP.
-export async function fulfillOne(db:Pool,url:string,log:Log):Promise<boolean>{
+export async function fulfillOne(db:Pool,url:string,log:Log,testPauseMs=0):Promise<boolean>{
  const c=await db.connect();let locked:string|undefined;let broken=false;
  try{
   const candidates=(await c.query<{id:string}>(`SELECT id FROM orders o WHERE status IN ('PAID','IN_QUEUE')
@@ -88,6 +89,8 @@ export async function fulfillOne(db:Pool,url:string,log:Log):Promise<boolean>{
     WHERE j.order_id=$1 AND j.state IN ('READY','DISPATCHING') ORDER BY i.sku COLLATE "C" LIMIT 1`,[id])).rows[0];
   });
   if(!j||j.next_attempt_at.getTime()>Date.now())return true;
+  const trace_id=orderTraceId(j.order_id);
+  log.info({trace_id},'fulfillment job processing');
   const obs=await observe(url,j.reference);
   const age=Date.now()-j.started_at.getTime();
   if(obs?.successes===1){await succeed(c,j);return true;}
@@ -109,7 +112,10 @@ export async function fulfillOne(db:Pool,url:string,log:Log):Promise<boolean>{
   }
   if(age>=MAX_ACTIVE_MS||j.attempts>=MAX_ATTEMPTS){await fail(c,j,'fulfillment deadline exceeded',false);return true;}
   await c.query("UPDATE fulfillment_jobs SET state='DISPATCHING',attempts=attempts+1,provider_attempts_before=$2,next_attempt_at=now(),updated_at=now() WHERE order_item_id=$1",[j.order_item_id,obs.attempts]);
+  log.info({trace_id},'fulfillment dispatch persisted');
   await submit(url,j);
+  // Test-only fault injection: preserve DISPATCHING long enough to kill the process.
+  if(testPauseMs>0)await new Promise(resolve=>setTimeout(resolve,testPauseMs));
   // Recovery uses persisted DISPATCHING even if worker died after provider commit.
   const after=await observe(url,j.reference);
   const decision=classify(after,obs.attempts);
@@ -125,11 +131,11 @@ export async function fulfillOne(db:Pool,url:string,log:Log):Promise<boolean>{
   c.release(broken); // destroy a broken connection so session lock cannot leak
  }
 }
-export function startFulfillment(db:Pool,url:string,log:Log,guard:(fn:()=>Promise<void>)=>Promise<void>=fn=>fn()){
+export function startFulfillment(db:Pool,url:string,log:Log,guard:(fn:()=>Promise<void>)=>Promise<void>=fn=>fn(),testPauseMs=0){
  let active:Promise<void>|undefined;
  const timer=setInterval(()=>{
   if(active)return;
-  active=guard(async()=>{await fulfillOne(db,url,log);}).catch(err=>log.error({err},'worker tick failed')).finally(()=>{active=undefined;});
+  active=guard(async()=>{await fulfillOne(db,url,log,testPauseMs);}).catch(err=>log.error({err},'worker tick failed')).finally(()=>{active=undefined;});
  },500);
  return async()=>{clearInterval(timer);await active;};
 }

@@ -9,7 +9,7 @@ const project='inblack-ci-'+process.pid+'-'+randomUUID().slice(0,8);
 const ports={PROXY_HOST_PORT:'18080',POSTGRES_HOST_PORT:'15433',MOCK_PAY_HOST_PORT:'18081',MOCK_GAME_HOST_PORT:'18082',MAILPIT_WEB_HOST_PORT:'18025',MAILPIT_SMTP_HOST_PORT:'11025'};
 const env={...process.env,...ports,APP_ENV:'test',POSTGRES_USER:'inblack',POSTGRES_PASSWORD:'inblack_dev_password',POSTGRES_DB:'inblack',ORDER_TTL_SECONDS:'900',
  PUBLIC_SITE_URL:'http://localhost:18080',CUSTOMER_ORIGIN:'http://localhost:18080',OTP_SECRET:'local-demo-otp-secret-change-before-real-use',PAYMENT_WEBHOOK_SECRET:'whsec_test_inblackm_2026',
- WORKER_FULFILLMENT_ENABLED:'true',FAIL_RATE:'0',TIMEOUT_RATE:'0',SUCCESS_BUT_TIMEOUT_RATE:'0',LATENCY_MS:'0',
+ P4_TEST_PROJECT:project,FULFILLMENT_TEST_PAUSE_MS:'0',WORKER_FULFILLMENT_ENABLED:'true',FAIL_RATE:'0',TIMEOUT_RATE:'0',SUCCESS_BUT_TIMEOUT_RATE:'0',LATENCY_MS:'0',
  P0_TEST_BASE_URL:'http://localhost:18080',P0_TEST_DATABASE_URL:'postgres://inblack:inblack_dev_password@localhost:15433/inblack',P0_TEST_MOCK_URL:'http://localhost:18081',P0_TEST_GAME_URL:'http://localhost:18082',
  P0_TEST_MAILPIT_URL:'http://localhost:18025',P0_TEST_SMTP_PORT:'11025',P0_TEST_CONFIRM:'DISPOSABLE_DATABASE',P1_TEST_CONFIRM:'DISPOSABLE_DATABASE',P2_TEST_CONFIRM:'DISPOSABLE_DATABASE',P2_CONTRACT_CONFIRM:'DISPOSABLE_DATABASE',P3_TEST_CONFIRM:'DISPOSABLE_DATABASE',
  P0_TEST_WAIT_DELAY:'1',P1_SSE_MODE:'normal',P0_TEST_WORKER_MODE:'success'};
@@ -50,6 +50,8 @@ try{
  node('apps/api/scripts/p4-reset.mjs');
  if(process.argv.includes('--reset-only')){
   console.log('ALL TARGETED RESET CHECKS PASSED');
+ }else if(process.argv.includes('--reliability-only')){
+  node('apps/web/scripts/p4-reliability.mjs');console.log('ALL TARGETED RELIABILITY CHECKS PASSED');
  }else if(process.argv.includes('--a11y-only')){
   node('apps/web/scripts/p3-a11y.mjs');console.log('ALL TARGETED ACCESSIBILITY CHECKS PASSED');
  }else if(process.argv.includes('--management-only')){
@@ -60,6 +62,7 @@ try{
   node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');
   console.log('ALL TARGETED ADMIN CHECKS PASSED');
  }else{
+ node('apps/web/scripts/p4-reliability.mjs');
  // 500 simultaneous calls from inside Docker network, avoiding Windows host NAT resets.
  const concurrency=readFileSync('apps/api/scripts/p0-concurrency.mjs','utf8');
  run('docker',['compose','-f','docker-compose.yml','-p',project,'exec','-T','-e','P0_TEST_CONFIRM=DISPOSABLE_DATABASE','-e','P0_TEST_NETWORK=compose','-e','P0_TEST_BASE_URL=http://proxy','-e','P0_TEST_DATABASE_URL=postgres://inblack:inblack_dev_password@postgres:5432/inblack','worker','node','--input-type=module','-'],{input:concurrency,stdio:['pipe','inherit','inherit']});

@@ -70,6 +70,7 @@ services:
       <<: *api-env
       INSTANCE_NAME: worker
       MOCK_GAME_URL: http://mock-game:3000
+      FULFILLMENT_TEST_PAUSE_MS: ${FULFILLMENT_TEST_PAUSE_MS:-0}
       WORKER_FULFILLMENT_ENABLED: ${WORKER_FULFILLMENT_ENABLED:-true}
     depends_on:
       postgres: { condition: service_healthy }

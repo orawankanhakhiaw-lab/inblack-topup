@@ -1,3 +1,4 @@
+import {orderTraceId} from '../http/trace.js';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { HttpError } from '../http/problem.js';
@@ -28,7 +29,10 @@ export function registerPaymentWebhook(app:FastifyInstance,db:Pool,secret:string
     scope.post<{Body:Buffer}>('/api/v1/webhooks/payment',{bodyLimit:65536},async(req,reply)=>{
       if(!Buffer.isBuffer(req.body)) throw new HttpError(400,'VALIDATION_ERROR','JSON body required');
       verifyPaymentSignature(req.body,req.headers['x-ibh-signature'],secret);
-      return reply.code(200).send(await processPayment(db,parseEvent(req.body)));
+      const event=parseEvent(req.body);
+      const result=await processPayment(db,event);
+      req.log.info({request_id:req.id,trace_id:orderTraceId(event.order_id)},'payment webhook processed');
+      return reply.code(200).send(result);
     });
   });
 }

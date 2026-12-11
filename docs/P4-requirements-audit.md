@@ -62,3 +62,6 @@ Deadline / กำหนดส่ง 12 Dec 2026: prioritize required and fatal g
 
 ## P4.2 update / ความคืบหน้า
 Reset endpoint implemented in code; 116 unit cases, lint, API typecheck and OpenAPI 3.1 (38 operations) validated. Live isolated reset and final CI pending. See [P4.2 test instructions](P4-reset-test.md). Baseline audit rows above are historical.
+
+## P4.3 update / ความคืบหน้า
+P4.2 Windows targeted reset passed, commit 1f57ff6. Added explicit worker kill/restart scenario, stored product HTML tests, HSTS response header and order correlation. Live evidence pending; HTTP demo does not supply TLS. See [P4.3 test](P4-reliability-test.md).

@@ -147,3 +147,6 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 - [AI_LOG.md](AI_LOG.md): AI use and verified corrections
 
 **Production warning:** seeded test credentials, simulated providers, shared DB privileges, no TLS, no admin login rate limiting/OTP; cannot use for real payments. No secrets from real systems should enter repo. No public deploy is claimed.
+
+### P4.3 — Reliability and security / กู้คืนงานและความปลอดภัย
+See [P4.3 test instructions](docs/P4-reliability-test.md). Targeted suite: `node scripts/test-all.mjs --reliability-only`. Live Windows/CI verification pending. / เพิ่มการทดสอบหยุด Worker จริง ติดตาม trace ID และตรวจ XSS; รอผลทดสอบจริง

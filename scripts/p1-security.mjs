@@ -6,6 +6,7 @@ const canary='P1_SECURITY_CANARY_20261210';
 async function check(path,init,expected){
  const r=await fetch(base+path,{...init,signal:AbortSignal.timeout(15000)});
  if(expected!==undefined)assert.equal(r.status,expected,path);
+ assert.equal(r.headers.get('strict-transport-security'),'max-age=31536000',path);
  assert.equal(r.headers.get('x-content-type-options'),'nosniff',path);
  assert.equal(r.headers.get('x-frame-options'),'DENY',path);
  assert.equal(r.headers.get('referrer-policy'),'no-referrer',path);

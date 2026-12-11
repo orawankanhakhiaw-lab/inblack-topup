@@ -14,6 +14,7 @@ function write(level:'warn'|'info'|'error',obj:object,msg?:string){
  const fields:Record<string,unknown>={};
  if(o.err!==undefined||o.error!==undefined)fields.err=safeError(o.err??o.error);
  if(typeof o.migration==='string'&&/^[a-z0-9_]+$/.test(o.migration))fields.migration=o.migration;
+ if(typeof o.trace_id==='string'&&/^[a-f0-9]{32}$/.test(o.trace_id))fields.trace_id=o.trace_id;
  if(typeof o.fulfillment_enabled==='boolean')fields.fulfillment_enabled=o.fulfillment_enabled;
  console[level=== 'info'?'log':level](JSON.stringify({level,msg,...fields}));
 }
@@ -26,7 +27,7 @@ const gate=config.appEnv==='test'?new pg.Pool({connectionString:config.databaseU
 gate?.on('error',err=>log.error({err},'test gate pool error'));
 const guard=async (fn:()=>Promise<void>)=>{if(gate)await withResetGate(gate,false,()=>undefined,async()=>{await fn();});else await fn();};
 const stopPayments=startPaymentBackground(db,config.mockPayUrl,config.paymentWebhookSecret,log,guard);
-const stopFulfillment=config.fulfillmentEnabled?startFulfillment(db,config.mockGameUrl,log,guard):async()=>{};
+const stopFulfillment=config.fulfillmentEnabled?startFulfillment(db,config.mockGameUrl,log,guard,config.fulfillmentTestPauseMs):async()=>{};
 log.info({fulfillment_enabled:config.fulfillmentEnabled},'worker started');
 let stopping=false;
 async function shutdown(){if(stopping)return;stopping=true;await Promise.all([stopPayments(),stopFulfillment(),stopNotifications()]);await db.end();await gate?.end();}

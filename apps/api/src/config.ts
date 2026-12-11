@@ -8,7 +8,10 @@ function required(name: string): string {
 // This repository intentionally runs simulated providers and seeded test admins.
 const appEnv=process.env.APP_ENV??'development';
 if(!['development','test'].includes(appEnv))throw Error('This mock stack supports APP_ENV=development or test only; production deployment is not supported');
+const pause=Number(process.env.FULFILLMENT_TEST_PAUSE_MS??0);
+if(!Number.isSafeInteger(pause)||pause<0||pause>30000|| (appEnv!=='test'&&pause!==0))throw Error('invalid test-only fulfillment pause');
 export const config = {
+  fulfillmentTestPauseMs:pause,
   appEnv,
   port: Number(process.env.PORT ?? 3000),
   instanceName: process.env.INSTANCE_NAME ?? 'api',

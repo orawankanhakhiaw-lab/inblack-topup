@@ -1,5 +1,6 @@
 // Non-idempotent provider simulator: repeated POSTs with the same reference really top up again.
 // Every attempt (including timeout failure) is committed BEFORE delaying the HTTP response.
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import pg from 'pg';
 if(!['development','test'].includes(process.env.APP_ENV??'development'))throw Error('Mock provider is not for production');
@@ -45,7 +46,9 @@ const handle=async(req,res)=>{
    const outcome=['FAIL','TIMEOUT'].includes(mode)?'FAILED':'SUCCESS';
    // No unique constraint on reference; provider is deliberately NOT idempotent.
    await db.query('INSERT INTO mock_game.attempts(reference,game_uid,sku,qty,outcome) VALUES($1,$2,$3,$4,$5)',[reference,game_uid,sku,qty,outcome]);
-   console.log(JSON.stringify({mode,outcome})); // never log game UID
+   const orderId=reference.split(':')[0];
+   const trace_id=/^ORD-\d{13}-\d{3}$/.test(orderId)?createHash('sha256').update('inblack:order:'+orderId).digest('hex').slice(0,32):undefined;
+   console.log(JSON.stringify({msg:'game attempt committed',trace_id,mode,outcome})); // never log game UID
    await sleep(latency+(['TIMEOUT','SUCCESS_TIMEOUT'].includes(mode)?10000:0));
    return send(res,outcome==='SUCCESS'?200:503,{reference,status:outcome});
   }
