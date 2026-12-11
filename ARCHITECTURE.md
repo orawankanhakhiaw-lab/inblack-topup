@@ -103,3 +103,7 @@ The API exposes Prometheus text at /metrics. Per-replica completed request histo
 
 ## P3.1 Admin queries and actions
 Admin bearer sessions use the existing PostgreSQL token hash and role. Viewer sees masked data and ID-only search; support+ can inspect history and request conservative retries; finance+ can reserve refund balance. List is ordered by (created_at, id) descending; exact keyset cursor and indexes avoid offset scans. Dashboard derives counts from PostgreSQL and polls every five seconds. Retry uses the worker advisory lock plus order row lock, preserves successful lines and records reason, actor, order event and audit in one transaction. No retry when provider result is unknown or a refund exists.
+
+## P3.2 Reconciliation / ตรวจสอบยอดเงิน
+Admin CSV → strict bounded parser → PostgreSQL repeatable-read comparison of payment_events and orders → append-only reconciliation_runs → JSON report. No monetary writes; external ledger is exported independently.
+ผู้ดูแลอัปโหลด CSV → ตรวจรูปแบบและขนาด → เปรียบเทียบข้อมูลใน snapshot เดียว → บันทึกสรุปแบบเพิ่มอย่างเดียว → แสดงรายงาน ไม่เปลี่ยนยอดเงิน.

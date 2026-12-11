@@ -1,4 +1,11 @@
 # P1.2 — SSE, Redis Pub/Sub, durable replay
+
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจสิทธิ์ SSE และ cursor, ส่ง event ข้าม replica, reconnect ด้วย Last-Event-ID และ seq ต่อเนื่อง. ปิด Redis แล้ว guest fail closed แต่ admin อ่าน DB fallback ได้; เปิด Redis คืนและตรวจ subscriber 2 ตัว.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base commit: 892fea4. Extract patch into repository root. Migration 009 is
 additive; do not edit migrations 001–008 or delete Docker volumes.
 Rebuild both API containers AND worker. Nginx buffering is already disabled.

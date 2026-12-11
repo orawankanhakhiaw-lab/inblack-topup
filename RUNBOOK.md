@@ -54,7 +54,7 @@ For custom credentials adapt safely. Queries include order IDs/references: do no
 - Admin login/refund documented in OpenAPI; only finance/superadmin, reason + positive amount + unique key. Retry same key+body on ambiguous HTTP result within 48h; new key for a genuinely new request.
 - NEEDS_REVIEW with fulfillment jobs is blocked from manual refund. No general admin remediation endpoint.
 
-## Reconciliation mismatch (diagnostic only; formal report not implemented)
+## Reconciliation mismatch (SQL diagnostics)
 Compare confirmed balances with mock-pay ledger (CSV available at /settlement.csv on port 8081 with X-Mock-Secret header; use configured demo secret in local memory, not URL/log). Provider schema is not a real gateway. SQL below aggregates separately to avoid multiplying rows; synthetic direct signed grader events can lack mock ledger capture. Flag mismatch, do not invent a ledger record or mutate totals.
 ```sql
 WITH ledger AS (
@@ -88,3 +88,7 @@ From repository root run npm ci, then npm test. Dedicated Compose project inblac
 
 ## P3.1 Admin console
 Use /admin and the test credentials in README. Session token stays in browser memory; reload means login again. Dashboard refreshes every 5 seconds. For 100k query benchmarks and safe retry fixtures run the isolated targeted check in [P3-admin-test](docs/P3-admin-test.md). Never run fixture mutation/truncation against main stack. For an uncertain provider outcome, retry is deliberately denied; inspect settlement/provider records before deciding next steps. Do not force status changes or retry a successful line.
+
+## P3.2 Settlement reconciliation / ตรวจสอบยอดเงิน
+See [test guide](docs/P3-reconciliation-test.md) for export and upload. Finance/superadmin only. Run a new complete export after deliveries settle; investigate discrepancies before acting. Never change balances from CSV.
+ดูคู่มือทดสอบเพื่อส่งออกและอัปโหลด CSV ทั้งหมด จำกัดสิทธิ์ฝ่ายการเงินและผู้ดูแลสูงสุด รอ webhook ประมวลผลก่อนตรวจอีกครั้ง ห้ามแก้ยอดจาก CSV โดยตรง.

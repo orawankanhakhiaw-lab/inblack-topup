@@ -1,4 +1,9 @@
 # ADR 006 — Reserve refund balance before contacting provider
+
+## สรุปภาษาไทย / Thai reading guide
+
+ล็อกแถว order และคำนวณยอดคงเหลือรวม refund pending ก่อนติดต่อ provider; finance/superadmin เท่านั้น. ใช้ idempotency key และ reference คงที่; signed callback จึงเพิ่ม refunded_satang. คืนบางส่วนคงสถานะ; คืนครบเป็น REFUNDED. Audit เพิ่มอย่างเดียว.
+
 Status: accepted for P0.4 (2026-12-10).
 
 ## Context

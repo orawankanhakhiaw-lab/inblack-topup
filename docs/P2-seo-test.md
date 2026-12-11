@@ -1,5 +1,11 @@
 # P2.4 TH/EN and SEO checks
 
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจไทย/อังกฤษ alias, canonical/hreflang, Product/Offer JSON-LD จาก DB, OG 1200×630, sitemap, robots, noindex, language switching และ checkout ที่ 320px. CSP nonce ยังเปิดใช้งาน; SSG/ISR เต็มหน้าเป็นข้อจำกัด.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Run on a ready development Compose stack. Read-only tests (catalog and quote; no order creation, no DB reset).
 
 ```powershell

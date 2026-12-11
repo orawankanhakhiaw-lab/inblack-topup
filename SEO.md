@@ -1,5 +1,13 @@
 # SEO / accessibility status
 
+## สรุปภาษาไทย / Thai reading guide
+
+- หน้า /th และ /en ใช้ SSR ดึงสินค้าและราคา live; URL เดิมเป็น alias ภาษาไทย; canonical และ hreflang ชี้ภาษาที่ถูกต้อง
+- Product/Offer JSON-LD ใช้ราคา THB จากสตางค์จริง; OG สร้างภาพ 1200×630 จากสินค้า; sitemap รวมหน้าสาธารณะและ robots.txt กันเส้นทางส่วนตัว
+- Track, My Orders และ Admin ใช้ noindex,nofollow; robots ไม่ใช่ระบบอนุญาตสิทธิ์ และไม่รับประกันการลบจากดัชนี
+- CSP nonce สุ่มต่อเอกสาร ปิด unsafe-inline/eval และใช้ no-store; จึงยังไม่รองรับ SSG/ISR เต็มหน้า ไม่ลดความปลอดภัยเพื่ออ้างว่าทำเสร็จ
+- ทดสอบภาษา/metadata และ 320px ด้วย p2-seo.mjs และ p1-security.mjs; ยังไม่มีผล Lighthouse, WCAG audit หรือ public indexing.
+
 Local development demo, not a public deployment. P2.4 implements localized, crawlable SSR without relaxing P1.4 nonce CSP.
 
 | Item | Actual implementation |

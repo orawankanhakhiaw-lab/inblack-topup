@@ -1,4 +1,9 @@
 # ADR 009 — Nonce CSP and local demo boundary
+
+## สรุปภาษาไทย / Thai reading guide
+
+เลือก nonce ใหม่ทุกหน้าและไม่ใช้ unsafe-inline/eval; logs ใช้ allowlist ไม่เก็บข้อมูลลับ; ผูกพอร์ตกับ loopback. เพราะ nonce ต่อคำขอต้องใช้ SSR/no-store จึงแลก SSG/ISR เต็มหน้า; ยังไม่อ้าง production.
+
 Status: accepted (P1.4; checkpoint 4f3f676).
 
 ## Decision

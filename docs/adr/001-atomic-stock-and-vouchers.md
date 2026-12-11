@@ -1,4 +1,9 @@
 # ADR 001 — Atomic stock, voucher and per-email limits
+
+## สรุปภาษาไทย / Thai reading guide
+
+ปัญหาคือคำขอพร้อมกันอาจแย่งสต็อกและสิทธิ์โค้ด. เลือก PostgreSQL transaction เดียว ล็อกสิทธิ์ต่ออีเมล แล้ว voucher แล้ว SKU ตามลำดับคงที่ พร้อมเงื่อนไข decrement; ล้มเหลว rollback ทั้งหมด. ไม่ใช้ Redis lock เป็นแหล่งความถูกต้องของยอด.
+
 Status: accepted (retrospective documentation 2026-12-10; implemented at 7f964fa and verified by P0.1).
 
 ## Context

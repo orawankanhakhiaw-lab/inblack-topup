@@ -1,4 +1,11 @@
 # P0.5 — Complete local Compose topology
+
+## สรุปภาษาไทย / Thai reading guide
+
+ทดสอบบริการ 10 ตัว ทั้ง project หลักและฐานข้อมูลใหม่ ตรวจ API 2 ตัวผ่าน Nginx, หน้า Next และ SMTP Mailpit. Windows host ยิง 500 คำขอพบ ECONNRESET สองครั้ง สาเหตุไม่ยืนยัน แต่รันใน Docker Network ผ่าน 100 ออเดอร์/400 ของหมด. ใช้ project แยกและไม่ลบ volume หลัก.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base commit: 27327f5. New web + mailpit, retaining the eight existing services.
 The web is a read-only catalog scaffold, not checkout or tracking yet.
 The Docker runtime is a non-root Next.js standalone server; all API calls

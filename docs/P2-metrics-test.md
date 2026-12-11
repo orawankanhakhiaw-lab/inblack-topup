@@ -1,5 +1,11 @@
 # P2.2 — Prometheus metrics
 
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจ histogram ต่อ replica แยก route template ไม่ติด PII และ gauge จาก PostgreSQL ทั้งสอง replica ตรงกัน. Scrape /metrics/api-1 และ /metrics/api-2; shared gauge ใช้ max ไม่ sum. ไม่มี tracing หรือ dashboard ภายนอกในงานนี้.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 ## Endpoint and scope
 
 - `GET /metrics`: Nginx round-robin; suitable for manual inspection, **not** a stable Prometheus target.

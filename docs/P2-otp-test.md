@@ -1,5 +1,11 @@
 # P2.1 — Customer OTP and My Orders
 
+## สรุปภาษาไทย / Thai reading guide
+
+Mailpit รับ OTP จริงในระบบจำลอง; OTP hash, ใช้ครั้งเดียวแม้ส่งพร้อมกัน, หมดอายุ 5 นาที, พลาดห้าครั้งล็อก 15 นาที, resend ไม่หลบล็อก. Cookie/session ป้องกัน IDOR/CSRF, My Orders แสดงของตนพร้อม SSE, logout revoke และ 320px.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Windows, from repository root (empty disposable test DB only). First npm ci in apps/api and apps/web, npm test/typecheck in API, npm run build in web, npx playwright install chromium if not installed. Rebuild API replicas, worker and web; recreate proxy. Use localhost as configured CUSTOMER_ORIGIN, default http://localhost:8080.
 
 ```powershell

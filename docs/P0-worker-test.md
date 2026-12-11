@@ -1,4 +1,11 @@
 # P0.3 Mock-game + Worker
+
+## สรุปภาษาไทย / Thai reading guide
+
+ทดสอบโหมด success, success-timeout และ fail. สำเร็จแล้ว timeout ต้องดู provider GET ไม่ POST ซ้ำ; ล้มเหลวแน่นอน 5 ครั้งเข้า DLQ และคืนเงิน; ผลไม่ชัดห้าม retry แบบเดา. ตั้ง FAIL_RATE/TIMEOUT_RATE/SUCCESS_BUT_TIMEOUT_RATE ก่อน recreate แล้วตรวจ printenv.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base e2bb17c, 2026-12-10.
 
 ## Install

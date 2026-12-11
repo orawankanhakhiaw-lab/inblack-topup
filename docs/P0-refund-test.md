@@ -1,5 +1,11 @@
 # P0.4 — Admin refund (partial + concurrency)
 
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจสิทธิ์ finance/superadmin เหตุผล จำนวนเงินและ key; 20 key เดียวคืนหนึ่งครั้ง; 20 key ต่างกันรับหนึ่ง ปฏิเสธ 19 เมื่อยอดไม่พอ. คืนบางส่วนรักษาสถานะ คืนครบเมื่อ callback ยืนยัน; ไม่คืนสต็อกสินค้าที่ส่งแล้ว.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base commit: `0db1c57`. ZIP contains only new/changed files; extract into repository root.
 Use a disposable local database with no orders, mock ledger, fulfillment records,
 keys or audit records, stock=100 and SAVE10 used_count=0. The scripts truncate test

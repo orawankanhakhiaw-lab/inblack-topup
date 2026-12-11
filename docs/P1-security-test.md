@@ -1,4 +1,11 @@
 # P1.4 Security hardening
+
+## สรุปภาษาไทย / Thai reading guide
+
+ทดสอบ CSP nonce ไม่ซ้ำ ไม่มี unsafe-inline/eval, headers หน้า/API/404, request ID และ problem response ปลอดภัย. Browser ปฏิเสธ inline script ไม่มี nonce; ตรวจ log canary ไม่รั่ว; พอร์ต local bind เฉพาะ loopback.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base: `f7836fd` (Windows P1.3 E2E and smoke passed). No schema or business state-machine changes.
 
 ## Changes

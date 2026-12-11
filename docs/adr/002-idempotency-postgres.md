@@ -1,5 +1,9 @@
 # ADR 002 — Idempotency ผ่าน PostgreSQL transaction
 
+## สรุปภาษาไทย / Thai reading guide
+
+เก็บ key ตาม scope และ hash payload พร้อม HTTP status/body เดิมใน transaction เดียว; ใช้ savepoint เก็บ deterministic business error แต่ unexpected error rollback. Key เดิม payload ต่างตอบ 422; หมดอายุ 48 ชั่วโมงใช้ใหม่ได้. English: PostgreSQL provides durable cross-replica replay and atomic business writes; errors are cached only when deterministic.
+
 สถานะ: Accepted | 2026-12-10
 
 ## บริบท

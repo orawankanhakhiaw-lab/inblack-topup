@@ -1,4 +1,9 @@
 # ADR 007: Guest order access and enumeration protection
+
+## สรุปภาษาไทย / Thai reading guide
+
+ไม่ให้ checksum เป็น credential; ต้องเลขและอีเมลตรงกันจึงได้ token 15 นาทีที่ hash ใน Redis; ผูกกับออเดอร์เดียว. 404 เหมือนกันและ timing floor; rate limit ที่แชร์ข้าม replica, XFF ถูกเขียนใหม่; Redis ล่ม guest fail closed.
+
 Status: implemented for P1.1 (2026-12-10).
 
 ## Context

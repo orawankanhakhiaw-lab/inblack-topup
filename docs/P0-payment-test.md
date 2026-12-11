@@ -1,4 +1,11 @@
 # P0.2 — Mock-pay + Payment Webhook
+
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจ HMAC bytes จริงและเวลา, webhook ซ้ำ/ผิดลำดับ, ยอดผิดไป NEEDS_REVIEW, payment failed คืนการจอง, จ่ายช้าจองใหม่หรือคืนเงิน. Mock-pay ส่งซ้ำห้าครั้งและหน่วง 60 วินาทีได้. ทดสอบโดยหยุด fulfillment ไม่ให้แย่งสถานะ PAID; เปิดคืนหลังจบ.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base commit ec38ab4 (P0.1 tested in Windows). 2026-12-10.
 
 ## Install

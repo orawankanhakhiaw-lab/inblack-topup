@@ -1,4 +1,11 @@
 # P1.3 Customer storefront
+
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจ catalog/product, quote เป็นสตางค์ตรง backend, lost response retry ได้หนึ่งออเดอร์, duplicate mock payment, timeline SSE ถึง COMPLETED และคืนเงินผ่าน admin. ตรวจ checksum, re-lookup, noindex และหน้า 320px.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base: `1d755db`. ไม่มี migration หรือการแก้กฎธุรกิจ Backend
 
 ## ขอบเขต

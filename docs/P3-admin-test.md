@@ -1,5 +1,11 @@
 # P3.1 Admin console / queries / safe retry
 
+## สรุปภาษาไทย / Thai reading guide
+
+ทดสอบ RBAC, dashboard, list/filter/keyset, detail/audit, retry แบบปลอดภัยและคืนเงิน. Benchmark ฐานข้อมูลจำลอง 100,000 ออเดอร์บน Windows p95 37.02 ms ตามหลักฐานเดิม. ใช้ isolated project เท่านั้น ไม่ส่งคำสั่ง retry เมื่อผล provider ไม่ชัด.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Local development only: http://localhost:8080/admin. Four seeded roles in README. Viewer: masked PII, read orders/dashboard, exact order-ID search; support+: full PII, audit and safe retry; finance+: refund; superadmin inherits finance. Catalog/voucher/admin management and reconciliation are separate remaining work. All admin API requests require Bearer except login. Browser keeps token only in memory and revokes on logout; reload requires login. No localStorage or URL token; existing customer cookie/CSRF remains unchanged. No admin production login hardening claimed.
 
 ## Test on Windows

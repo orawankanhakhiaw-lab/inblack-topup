@@ -1,5 +1,11 @@
 # P2.3 — Contract tests and GitHub Actions
 
+## สรุปภาษาไทย / Thai reading guide
+
+npm test จาก root รัน lint, typecheck, unit, contract, integration, browser E2E และ build image บน Compose แยก; ใช้พอร์ตเฉพาะและ cleanup project ตัวเอง. OpenAPI validation ตรวจ schema และ operation coverage ที่เลือก ไม่ใช่ exhaustive ทุก status.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 ## One-command full test
 
 Requirements: Git, Node.js 22+, npm, Docker with Compose v2, access to package/image registries and Playwright browser download. Linux local browsers may need system dependencies (CI installs with --with-deps).

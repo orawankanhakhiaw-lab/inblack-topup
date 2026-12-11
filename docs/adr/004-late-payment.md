@@ -1,5 +1,9 @@
 # ADR 004 — Payment webhook, late payment and refund
 
+## สรุปภาษาไทย / Thai reading guide
+
+Webhook ตรวจ HMAC/เวลาและ dedup event ID. จ่ายหลัง expiry ให้จองสต็อกและสิทธิ์ใหม่ ถ้าทำไม่ได้ตั้ง refund job; รอ callback ยืนยันก่อน REFUNDED. ยอดไม่ตรงหรือหลาย capture ให้ตรวจสอบ ไม่เดาว่าจ่ายสำเร็จ.
+
 Status: Accepted (2026-12-10)
 
 ## Context

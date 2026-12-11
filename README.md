@@ -119,8 +119,8 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Security headers/log allowlist/loopback-only | Implemented + tested |
 | README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Documentation baseline P1.5 |
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
-| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows benchmark pending; superadmin management/reconciliation pending |
-| Reconciliation report | Not implemented; read-only diagnostic queries in RUNBOOK, provider CSV available |
+| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management pending |
+| Reconciliation report | Implemented CSV report, finance/superadmin and audit; local tests passed, Windows verification pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
 | Contract tests / GitHub Actions | Implemented + full npm test passed on Windows; GitHub Actions run status pending verification |
 | Jaeger / distributed tracing | Not implemented |

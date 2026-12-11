@@ -111,3 +111,7 @@
 - Implemented indexed keyset pagination, viewer masking and search restrictions, live dashboard, detail/audit/webhook/game history, in-memory admin session/logout, conservative manual retry and two-step refund. Added isolated 100k benchmark and API/browser tests.
 - Recovered README Thai text corrupted by Windows PowerShell encoding; UTF-8 BOM retained.
 - Actual local DB/Fastify/Next/Chromium verification passed; Windows Compose pending. No claim of superadmin management CRUD or reconciliation.
+
+## 2026-12-11 — P3.2 Reconciliation
+AI assisted implementation, tests, API specification and bilingual documentation. Actual local PostgreSQL and Chromium passed; Windows Compose and full provider contract remain pending.
+AI ช่วยเขียนระบบตรวจยอด ทดสอบและอธิบายสองภาษา ผลทดสอบฐานข้อมูลและ browser ใน workspace ผ่าน ยังรอผล Docker Compose และ contract ทั้งระบบบน Windows.

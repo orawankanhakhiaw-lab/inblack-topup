@@ -16,3 +16,6 @@ Historical ADRs are preserved; later records supersede earlier future-work state
 | [011](011-admin-keyset-retry.md) | Keyset pagination and conservative retry | Admin / no duplicate fulfillment |
 
 Sequence gap 003 is historical; no record backdated. ADR 004 description of expiry running in API is superseded by 005 (worker); ADR 005 future admin partial refunds superseded by 006; ADR 007 future SSE by 008; ADR 008 future frontend by P1.3; security decisions by 009.
+
+
+- [ADR 012 — Settlement reconciliation / ตรวจสอบยอดเงิน](012-settlement-reconciliation.md)

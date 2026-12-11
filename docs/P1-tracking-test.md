@@ -1,4 +1,11 @@
 # P1.1 Order tracking + IDOR + enumeration protection
+
+## สรุปภาษาไทย / Thai reading guide
+
+ตรวจค้นหาด้วยเลขออเดอร์+อีเมลที่ normalize, mask PII, รูปแบบ 404 เดียวและ timing floor, ปิด IDOR. จำกัด 5 ครั้ง/ออเดอร์/นาที และ 10 ครั้ง/IP/นาทีร่วมกันทั้ง replica; ปลอม XFF ไม่หลบ limit.
+
+อ่านคำสั่ง PowerShell และผลทดสอบจริงด้านบน โดยไม่เปลี่ยนตัวเลขหรือหลักฐานเดิม. / Commands and observed evidence are preserved above.
+
 Base: 7868d35. Extract patch into repository root. No migrations/new dependencies.
 Requires Redis and both API replicas.
 

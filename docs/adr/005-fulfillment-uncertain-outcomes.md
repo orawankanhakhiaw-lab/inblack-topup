@@ -1,4 +1,9 @@
 # ADR 005 — Durable fulfillment and ambiguous outcomes
+
+## สรุปภาษาไทย / Thai reading guide
+
+บันทึก dispatch intent ก่อน POST; ตรวจผล provider ก่อน retry. เฉพาะ failure ใหม่ที่ยืนยันได้จึงส่งอีกครั้ง; success-timeout ไม่ส่งซ้ำ; ผลไม่แน่ชัด/ส่งบางส่วนเข้า NEEDS_REVIEW และ DLQ ไม่คืนเงินเต็มอัตโนมัติ. แลกกับความล่าช้าเพื่อความปลอดภัย.
+
 Status: Accepted, 2026-12-10
 
 ## Problem

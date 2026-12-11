@@ -1,4 +1,9 @@
 # ADR 008 — SSE with durable replay and Redis wakeups
+
+## สรุปภาษาไทย / Thai reading guide
+
+order_events เป็นข้อมูลถาวรและเรียง seq. หลัง commit PostgreSQL แจ้ง worker bridge ไป Redis Pub/Sub เพื่อปลุก API; API อ่านจาก DB ตาม cursor. เมื่อ notification หลุด ใช้ polling fallback; SSE recheck auth และ replay ไม่ซ้ำ.
+
 Status: implemented for P1.2 (2026-12-10).
 
 ## Context
