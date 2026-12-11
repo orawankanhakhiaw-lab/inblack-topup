@@ -1,11 +1,11 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: InBlack Top-Up API
   version: 0.1.0
-  description: P3.1 implementation. Development only. All amounts integer satang. API errors use
+  description: P3 implementation. Development only. All amounts integer satang. API errors use
     application/problem+json; Nginx infrastructure errors may be HTML. Local simulator endpoints use their
     own server URLs and JSON error shape. Direct simulator /healthz returns {status:ok}; mock-pay / aliases
-    GET /checkout. No report endpoint implemented.
+    GET /checkout. Reconciliation and versioned management are included.
 servers:
 - url: http://localhost:8080
   description: Nginx local development
@@ -1316,8 +1316,7 @@ paths:
                           format: date-time
                       additionalProperties: false
                   next_cursor:
-                    type: string
-                    nullable: true
+                    type: [string, 'null']
                 additionalProperties: false
         '400':
           description: Problem details
@@ -1784,7 +1783,7 @@ paths:
                         resource: {type: string}
                         target: {type: string}
                         reason: {type: string}
-                        before_data: {type: object, nullable: true}
+                        before_data: {type: [object, 'null']}
                         after_data: {type: object}
                         created_at: {type: string, format: date-time}
         '401':
@@ -1900,9 +1899,9 @@ components:
         slug: {type: string}
         name: {type: string}
         price_satang: {type: integer}
-        stock: {type: integer, nullable: true}
-        per_email_limit: {type: integer, nullable: true}
-        per_order_limit: {type: integer, nullable: true}
+        stock: {type: [integer, 'null']}
+        per_email_limit: {type: [integer, 'null']}
+        per_order_limit: {type: [integer, 'null']}
         active: {type: boolean}
         config_version: {type: integer}
     ManagedVoucher:
@@ -1912,13 +1911,13 @@ components:
       properties:
         code: {type: string}
         kind: {type: string, enum: [percent, fixed]}
-        percent: {type: integer, nullable: true}
-        cap_satang: {type: integer, nullable: true}
-        amount_satang: {type: integer, nullable: true}
+        percent: {type: [integer, 'null']}
+        cap_satang: {type: [integer, 'null']}
+        amount_satang: {type: [integer, 'null']}
         min_subtotal_satang: {type: integer}
-        max_uses: {type: integer, nullable: true}
+        max_uses: {type: [integer, 'null']}
         used_count: {type: integer}
-        per_email_limit: {type: integer, nullable: true}
+        per_email_limit: {type: [integer, 'null']}
         active: {type: boolean}
         config_version: {type: integer}
     ManagedAdmin:
@@ -1960,10 +1959,10 @@ components:
         category:
           type: string
           enum: [MISSING_IN_SYSTEM, MISSING_IN_PROVIDER, AMOUNT_MISMATCH, STATUS_MISMATCH, DUPLICATE_PROVIDER_EVENT, BALANCE_MISMATCH]
-        event_id: {type: string, nullable: true}
+        event_id: {type: [string, 'null']}
         order_id: {type: string}
-        provider_amount_satang: {type: integer, nullable: true}
-        internal_amount_satang: {type: integer, nullable: true}
+        provider_amount_satang: {type: [integer, 'null']}
+        internal_amount_satang: {type: [integer, 'null']}
         detail: {type: string}
     Problem:
       type: object
@@ -2012,9 +2011,8 @@ components:
           minimum: 0
           description: Integer satang
         stock:
-          type: integer
+          type: [integer, 'null']
           minimum: 0
-          nullable: true
         limits:
           type: object
           additionalProperties: false
@@ -2023,13 +2021,11 @@ components:
           - per_order
           properties:
             per_email:
-              type: integer
+              type: [integer, 'null']
               minimum: 0
-              nullable: true
             per_order:
-              type: integer
+              type: [integer, 'null']
               minimum: 0
-              nullable: true
     QuoteInput:
       type: object
       additionalProperties: false
@@ -2252,8 +2248,7 @@ components:
           - TRUEMONEY
           - CREDIT_CARD
         voucher_code:
-          type: string
-          nullable: true
+          type: [string, 'null']
         expires_at:
           type: string
           format: date-time
@@ -2387,8 +2382,7 @@ components:
           - TRUEMONEY
           - CREDIT_CARD
         voucher_code:
-          type: string
-          nullable: true
+          type: [string, 'null']
         expires_at:
           type: string
           format: date-time
@@ -2524,8 +2518,7 @@ components:
           - TRUEMONEY
           - CREDIT_CARD
         voucher_code:
-          type: string
-          nullable: true
+          type: [string, 'null']
         expires_at:
           type: string
           format: date-time

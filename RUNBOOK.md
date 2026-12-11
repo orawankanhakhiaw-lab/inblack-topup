@@ -69,7 +69,7 @@ FROM orders o FULL JOIN ledger l ON l.order_id=o.id
 WHERE o.id IS NULL OR o.paid_satang IS DISTINCT FROM coalesce(l.captured,0)
  OR o.refunded_satang IS DISTINCT FROM coalesce(l.refunded,0);
 ```
-If mismatch, inspect payment_events outcome, pending refund jobs, provider deliveries, order_events chronology and admin_audit_logs privately; compare exact satang, reference and timestamp. Escalate ambiguous amounts; no reconciliation report/API yet.
+If mismatch, inspect payment_events outcome, pending refund jobs, provider deliveries, order_events chronology and admin_audit_logs privately; compare exact satang, reference and timestamp. Escalate ambiguous amounts; use the read-only reconciliation report in the Finance console (P3.2). / หากยอดไม่ตรง ใช้รายงานตรวจยอดแบบอ่านอย่างเดียว ห้ามแก้ยอดโดยพลการ.
 
 ## Test safety / data recovery
 Regression scripts may TRUNCATE disposable test tables on success; require explicit env confirmation and verify empty baseline. On failure inspect order/ledger first; don't blindly truncate. For fresh project, use isolated project name/host ports per [P0.5](docs/P0-compose-test.md); don't docker compose down -v against existing data. Normal shutdown preserves volumes. For an actual DB incident take verified backup before remediation; no automated backup/restore or DR guarantee implemented.
@@ -99,3 +99,6 @@ Use the superadmin section of /admin. Refresh data after 409 or uncertain networ
 
 ## P3.4 Quality audit / ตรวจคุณภาพหน้าเว็บ
 Run node scripts/test-all.mjs --stack-only --a11y-only after installing locked web dependencies and Chromium. Read artifacts/a11y/summary.json and HTML reports locally. Lighthouse scores vary; do not disable CSP or publish session-bearing reports. / ทดสอบ project แยก ดูรายงานใน artifacts/a11y/ ไม่ลด CSP เพื่อเพิ่มคะแนน และไม่เผยแพร่ข้อมูล session.
+
+## P3.5 Final verification / ตรวจงานรอบสุดท้าย
+Follow [P3.5](docs/P3-final-test.md) from the repository root. Run the full suite sequentially, not alongside another test project. / รันชุดตรวจทั้งหมดทีละรอบจาก root และตรวจผล GitHub Actions ของ commit เดียวกับที่ส่ง.

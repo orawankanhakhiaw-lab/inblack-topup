@@ -48,3 +48,16 @@ The isolated Compose runner audits the production build and cleans only its own 
 ## Limits / ข้อจำกัด
 Not a complete WCAG 2.2 AA compliance certification. Further manual screen-reader, zoom/reflow, keyboard interaction of every authenticated state, accessible error recovery, and real-device audits remain. Lighthouse still reports unused/legacy JS and render-blocking resources; no claim of zero bottlenecks. SSG/ISR, native mobile, Jaeger, production deployment and full contract/CI verification remain separate items. Windows Docker audit pending.
 ยังไม่ใช่ใบรับรอง WCAG 2.2 AA ครบทุกข้อ ต้องทดสอบ screen reader การซูม และทุกสถานะหลังเข้าสู่ระบบด้วยตนเองเพิ่มเติม Lighthouse ยังพบข้อแนะนำเรื่อง JS และ render-blocking ไม่อ้างว่าหมดปัญหาทุกจุด SSG/ISR, native mobile, Jaeger, deployment และ Full Contract/CI ยังแยกเป็นงานค้าง รอผล Windows
+
+## Windows verification — 2026-12-11 / ผล Windows
+- All 16 page/theme samples at 320px: zero axe violations; zero keyboard/layout issues.
+- ตรวจ 16 ชุดหน้า/ธีมที่ 320px ไม่พบ axe violation หรือปัญหา keyboard/layout ตามชุดทดสอบ
+- Actual Lighthouse mobile lab results / คะแนนวัดจริง:
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP (ms) | TBT (ms) | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| /th | 76 | 100 | 96 | 100 | 1461.8 | 1173 | 0 |
+| /en/products/diamond-1000 | 87 | 100 | 96 | 100 | 635.8 | 494.5 | 0 |
+
+- Smoke/security/metrics and targeted accessibility checks passed. Isolated cleanup removed all 13 resources; Docker jobs extension warning observed, exact cause not verified.
+- ผ่าน regression รายส่วนและล้างทรัพยากรครบ 13 รายการ มีคำเตือน Docker jobs extension แต่ยังไม่ยืนยันสาเหตุ ตัวเลขต่างจาก workspace และไม่ใช่การรับรอง WCAG.

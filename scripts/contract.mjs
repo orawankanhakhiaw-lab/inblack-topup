@@ -3,9 +3,10 @@ import {fileURLToPath} from 'node:url';
 import {randomUUID,createHmac,createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import SwaggerParser from '@apidevtools/swagger-parser';
-import Ajv from 'ajv';
+import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 const spec=await SwaggerParser.validate(fileURLToPath(new URL('../openapi.yaml',import.meta.url)));
+assert.equal(spec.openapi,'3.1.0');
 const operations=new Map();
 for(const [path,methods] of Object.entries(spec.paths))for(const [method,op] of Object.entries(methods)){
  if(!op.operationId)continue;

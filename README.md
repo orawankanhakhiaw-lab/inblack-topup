@@ -2,10 +2,10 @@
 
 Full Stack Developer internship assignment · ระบบเติมเกมจำลองที่เน้นความถูกต้องของธุรกรรมและการกู้คืนเมื่อระบบล้มเหลว
 
-**ขอบเขต ณ P3.1 (11 ธ.ค. 2026):** P0.1–P0.5, P1.1–P1.5, P2.1–P2.4 ผ่าน Windows และ push แล้ว; P3.1 พัฒนาและทดสอบ isolated local harness แล้ว รอยืนยัน Windows Compose; GitHub Actions run status pending. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
+**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 รอผล full regression และ GitHub Actions ของ revision สุดท้าย. / Targeted tests passed; final full regression and CI status pending. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
 
 ## Quick start
-ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย)
+ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย; Node 22.19+ สำหรับ Lighthouse)
 ```sh
 git clone https://github.com/orawankanhakhiaw-lab/inblack-topup.git
 cd inblack-topup
@@ -105,6 +105,7 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Reconciliation / ตรวจยอด | [P3.2](docs/P3-reconciliation-test.md) |
 | Superadmin management / จัดการระบบ | [P3.3](docs/P3-management-test.md) |
 | Lighthouse & Accessibility / ตรวจประสิทธิภาพและการเข้าถึง | [P3.4](docs/P3-a11y-test.md) |
+| Final regression / ตรวจงานก่อนส่ง | [P3.5](docs/P3-final-test.md) |
 
 หลักฐาน: 500 requests → 100 orders/400 OUT_OF_STOCK; 20 same key → 1 order; SAVE10 30 requests → 10 accepted; refund concurrent pending balance; timeout after game success ไม่มี POST ซ้ำ; P1.2 Windows SSE 72/67ms, Redis-down 464ms; P1.4 Windows SSE 44ms; E2E 320px/noindex/checkout/refund และ CSP pass. Clean Compose test ผ่าน; Windows host port 18080 concurrency เคย ECONNRESET สองครั้ง (สาเหตุยังไม่ยืนยัน), same test ใน Docker network ผ่าน. ไม่ใช่ benchmark/SLA production.
 
@@ -120,19 +121,20 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Guest track, masking, rate limit, SSE/replay | Implemented + tested |
 | Customer storefront + mock payment + tracking UI | Implemented + tested |
 | Security headers/log allowlist/loopback-only | Implemented + tested |
-| README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Documentation baseline P1.5 |
+| README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Maintained through P3.5; OpenAPI 3.1.0 |
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
 | Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented and tested on Windows |
 | Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
-| Contract tests / GitHub Actions | Implemented + full npm test passed on Windows; GitHub Actions run status pending verification |
+| Contract tests / GitHub Actions | Earlier full npm test passed on Windows; final revision full regression and GitHub Actions pending |
 | Jaeger / distributed tracing | Not implemented |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | TH/EN + hreflang + JSON-LD/OG + sitemap/robots implemented; SSR retained (full-page SSG/ISR pending); tested on Windows |
-| Lighthouse and automated accessibility | Local before/after measured; axe + 320px + skip-link pass; Windows verification pending |
+| Lighthouse and automated accessibility | Local before/after measured; Windows 16 axe/320px samples passed; Lighthouse 76/87 performance, 100 accessibility/SEO |
 | Full WCAG certification, native mobile, public deploy | Not implemented |
 | design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |
 
-## เอกสาร
+## เอกสาร / Documentation
+- [Final submission checklist / รายการตรวจงานก่อนส่ง](docs/FINAL-CHECKLIST.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md): diagram, invariants, data flow
 - [ADR index](docs/adr/README.md): technical decisions
 - [openapi.yaml](openapi.yaml): implemented Fastify routes and local simulator contract

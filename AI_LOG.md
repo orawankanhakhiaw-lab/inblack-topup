@@ -123,3 +123,9 @@ AI ช่วยสร้าง API, UI และ audit พร้อมทดส�
 ## 2026-12-11 — P3.4 Lighthouse and accessibility
 AI ran actual Lighthouse/axe before and after on a local production build. Corrected label-content mismatch, keyboard skip and focus, heading/landmark semantics. 16 post-change samples had zero selected axe violations; Lighthouse 98/100 and 100/100 performance. Windows and manual WCAG audit pending.
 AI วัดจริงก่อนและหลัง แก้ชื่อปุ่ม ลำดับการเข้าถึงและ focus รวมทั้ง semantic heading/landmark ตรวจอัตโนมัติ 16 ชุดผ่าน รอผล Windows และการตรวจ WCAG ด้วยตนเอง.
+
+## 2026-12-11 — P3.5 final verification
+- AI identified an outdated OpenAPI 3.0.3 specification and converted nullable schemas to JSON Schema 2020-12 union types under OpenAPI 3.1.0; no API business logic changed. Swagger Parser and Ajv 2020 compiled 153 response schemas across 37 operations; lint, API/web typecheck, 109 unit tests and Next.js production build passed locally.
+- AI corrected stale documentation about reconciliation and P3.4 Windows results. Actual Windows audit: sixteen axe samples with zero violations; Lighthouse performance 76 (TH home), 87 (EN product); both accessibility and SEO 100.
+- Full Docker regression and GitHub Actions of final revision are not yet observed. Do not use targeted tests as proof of the full suite. Claude Design export remains the developer's responsibility.
+- AI ช่วยแก้สัญญา API จาก 3.0.3 เป็น 3.1.0 โดยไม่เปลี่ยน logic ธุรกิจ ตรวจ schema 153 รายการใน 37 operations และ unit test 109 รายการผ่านใน workspace. แก้เอกสารสถานะที่ล้าสมัยและบันทึกคะแนน Windows ตามจริง ยังไม่อ้างผล full regression หรือ GitHub Actions จนกว่าจะตรวจยืนยัน และผู้พัฒนาต้อง export Claude Design เอง.
