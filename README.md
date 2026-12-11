@@ -51,7 +51,7 @@ SAVE10 ลด 10% สูงสุด 50 บาท ขั้นต่ำ 200 บ�
 | viewer | viewer@example.com | Viewer#2026-test | อ่านออเดอร์แบบ mask PII และ dashboard |
 | support | support@example.com | Support#2026-test | + PII เต็ม, audit, safe retry |
 | finance | finance@example.com | Finance#2026-test | + refund |
-| superadmin | superadmin@example.com | Super#2026-test | สิทธิ์ finance; catalog/voucher/admin management pending |
+| superadmin | superadmin@example.com | Super#2026-test | สิทธิ์ finance; จัดการสินค้า โค้ดส่วนลด และบัญชีผู้ดูแล |
 
 Admin UI: [http://localhost:8080/admin](http://localhost:8080/admin). Login: POST /api/v1/admin/login (JSON email/password) คืน Bearer token อายุ 8 ชั่วโมง; session hash อยู่ใน PostgreSQL. Guest track token อายุ 900 วินาที. ไม่ใส่ token ใน URL/log. Refund ใช้ Idempotency-Key, reason และ amount_satang; HTTP 202 ยังไม่ยืนยันคืนเงิน. [OpenAPI](openapi.yaml) อธิบาย schema/status/headers.
 
@@ -102,6 +102,8 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Contract + automated CI | [P2.3](docs/P2-ci-test.md) |
 | TH/EN + SEO | [P2.4](docs/P2-seo-test.md) |
 | Admin and 100k benchmark | [P3.1](docs/P3-admin-test.md) |
+| Reconciliation / ตรวจยอด | [P3.2](docs/P3-reconciliation-test.md) |
+| Superadmin management / จัดการระบบ | [P3.3](docs/P3-management-test.md) |
 
 หลักฐาน: 500 requests → 100 orders/400 OUT_OF_STOCK; 20 same key → 1 order; SAVE10 30 requests → 10 accepted; refund concurrent pending balance; timeout after game success ไม่มี POST ซ้ำ; P1.2 Windows SSE 72/67ms, Redis-down 464ms; P1.4 Windows SSE 44ms; E2E 320px/noindex/checkout/refund และ CSP pass. Clean Compose test ผ่าน; Windows host port 18080 concurrency เคย ECONNRESET สองครั้ง (สาเหตุยังไม่ยืนยัน), same test ใน Docker network ผ่าน. ไม่ใช่ benchmark/SLA production.
 
@@ -119,8 +121,8 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Security headers/log allowlist/loopback-only | Implemented + tested |
 | README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Documentation baseline P1.5 |
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
-| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management pending |
-| Reconciliation report | Implemented CSV report, finance/superadmin and audit; local tests passed, Windows verification pending |
+| Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented, Windows verification pending |
+| Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
 | Contract tests / GitHub Actions | Implemented + full npm test passed on Windows; GitHub Actions run status pending verification |
 | Jaeger / distributed tracing | Not implemented |

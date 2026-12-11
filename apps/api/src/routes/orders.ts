@@ -7,6 +7,7 @@ import { config } from '../config.js';
 import type { PaymentMethod } from '../domain/pricing.js';
 import { createInTransaction } from '../orders/create-order.js';
 import { requireIdempotencyKey, requestHash, withIdempotency } from '../http/idempotency.js';
+import { CONFIG_LOCK } from '../admin/management.js';
 import { quoteBodySchema } from './quote.js';
 
 type CreateOrderBody = {
@@ -37,6 +38,7 @@ export function registerOrderRoutes(app: FastifyInstance, db: Pool): void {
       const body = request.body;
       const key = requireIdempotencyKey(request.headers['idempotency-key']);
       const result = await withIdempotency(db, 'orders.create', key, requestHash(body), request.id, async (client) => {
+        await client.query('SELECT pg_advisory_xact_lock_shared($1)', [CONFIG_LOCK]);
         const order = await createInTransaction(
           client,
           {

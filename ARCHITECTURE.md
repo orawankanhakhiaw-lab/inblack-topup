@@ -107,3 +107,7 @@ Admin bearer sessions use the existing PostgreSQL token hash and role. Viewer se
 ## P3.2 Reconciliation / ตรวจสอบยอดเงิน
 Admin CSV → strict bounded parser → PostgreSQL repeatable-read comparison of payment_events and orders → append-only reconciliation_runs → JSON report. No monetary writes; external ledger is exported independently.
 ผู้ดูแลอัปโหลด CSV → ตรวจรูปแบบและขนาด → เปรียบเทียบข้อมูลใน snapshot เดียว → บันทึกสรุปแบบเพิ่มอย่างเดียว → แสดงรายงาน ไม่เปลี่ยนยอดเงิน.
+
+## P3.3 Versioned management / จัดการระบบ
+Superadmin only; config_version protects against stale edits. The HTTP create order path takes a shared transaction advisory lock; management takes exclusive. Product stock uses relative changes under row lock; reservation policy cannot change for existing records. Account changes revoke sessions; audit is separate and excludes secrets.
+เฉพาะ superadmin แก้ไขผ่าน version และล็อกการแก้ config ไม่ทับการจองเดิม ปรับสต็อกโดยใช้จำนวนเพิ่ม/ลด บันทึก audit โดยไม่เก็บรหัสผ่าน และยกเลิก session เมื่อเปลี่ยนบัญชี.

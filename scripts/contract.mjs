@@ -25,7 +25,7 @@ if(process.env.P2_CONTRACT_CONFIRM!=='DISPOSABLE_DATABASE'||!dbUrl)throw Error('
 for(const u of [base,pay,game,mail,dbUrl])assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(u).hostname),'local only');
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url)),{Pool}=require('pg'),db=new Pool({connectionString:dbUrl});
 const seen=new Set(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),secret=process.env.PAYMENT_WEBHOOK_SECRET??'whsec_test_inblackm_2026';
-let cases=0,clean=false,adminToken;
+let cases=0,clean=false,adminToken,superToken;
 const email='contract-'+randomUUID()+'@example.test';
 async function check(id,status,{params={},query='',body,form,csv,headers={},sse=false}={}){
  const entry=operations.get(id);assert.ok(entry,id);
@@ -107,13 +107,23 @@ try{
  await get('listMyOrders',401,{query:'?tab=past'});await get('listMyOrders',200,{query:'?tab=past',headers:sessionHeaders});
  await post('logoutCustomer',403,{}, {...origin,...sessionHeaders});
  await post('logoutCustomer',200,{}, {...origin,...sessionHeaders,'X-CSRF-Token':session.csrf_token});
+ await get('managementList',403,{headers:adminHeaders});
+ superToken=(await post('adminLogin',200,{email:'superadmin@example.com',password:'Super#2026-test'})).value.access_token;
+ const superHeaders={Authorization:'Bearer '+superToken};
+ const management=(await get('managementList',200,{headers:superHeaders})).value;
+ const current=management.products.find(x=>x.sku==='FLASH-SKIN-01');assert.ok(current);
+ await post('manageResource',403,{},adminHeaders,{resource:'products'});
+ await post('manageResource',400,{},superHeaders,{resource:'products'});
+ await post('manageResource',200,{target:current.sku,version:current.config_version,reason:'contract no-op',values:{name:current.name,price_satang:current.price_satang,stock_delta:0,active:current.active}},superHeaders,{resource:'products'});
+ await post('adminLogout',200,{},superHeaders);
  await post('adminLogout',200,{},adminHeaders);
  assert.deepEqual([...operations.keys()].filter(id=>!seen.has(id)),[],'uncovered operations');
  clean=true;console.log('PASS '+cases+' live responses covering '+seen.size+'/'+operations.size+' documented operations (selected status cases)');
 }finally{
  try{
+  if(superToken)await db.query('DELETE FROM admin_sessions WHERE token_hash=$1',[createHash('sha256').update(superToken).digest('hex')]);
   if(adminToken)await db.query('DELETE FROM admin_sessions WHERE token_hash=$1',[createHash('sha256').update(adminToken).digest('hex')]);
-  if(clean){await db.query("BEGIN; TRUNCATE reconciliation_runs,admin_audit_logs,mock_game.attempts,mock_pay.deliveries,mock_pay.ledger,fulfillment_dead_letters,fulfillment_jobs,payment_events,payment_refund_jobs,orders,order_items,order_events,idempotency_keys RESTART IDENTITY CASCADE; UPDATE products SET stock=100 WHERE sku='FLASH-SKIN-01'; UPDATE vouchers SET used_count=0; COMMIT;");await db.query('DELETE FROM customer_sessions WHERE email=$1',[email]);await db.query('DELETE FROM customer_otp WHERE email=$1',[email]);console.log('CLEANUP PASS');}
+  if(clean){await db.query("BEGIN; TRUNCATE management_audit_logs,reconciliation_runs,admin_audit_logs,mock_game.attempts,mock_pay.deliveries,mock_pay.ledger,fulfillment_dead_letters,fulfillment_jobs,payment_events,payment_refund_jobs,orders,order_items,order_events,idempotency_keys RESTART IDENTITY CASCADE; UPDATE products SET stock=100 WHERE sku='FLASH-SKIN-01'; UPDATE vouchers SET used_count=0; COMMIT;");await db.query('DELETE FROM customer_sessions WHERE email=$1',[email]);await db.query('DELETE FROM customer_otp WHERE email=$1',[email]);console.log('CLEANUP PASS');}
   else console.error('Contract failed; isolated stack retains test data until suite cleanup.');
  }finally{await db.end();}
 }

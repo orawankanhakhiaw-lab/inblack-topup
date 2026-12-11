@@ -45,7 +45,9 @@ try{
  started=true;docker('up','-d','--build');docker('up','-d','--force-recreate','proxy');
  await ready(base+'/readyz');await ready(base+'/metrics/api-1');await ready(base+'/metrics/api-2');await ready(base+'/web-healthz');await ready(env.P0_TEST_MOCK_URL+'/healthz');await ready(env.P0_TEST_GAME_URL+'/healthz');await ready(env.P0_TEST_MAILPIT_URL+'/api/v1/messages');
  docker('exec','-T','proxy','nginx','-t');node('scripts/p0-compose-smoke.mjs');node('scripts/p1-security.mjs');node('apps/api/scripts/p2-metrics.mjs');
- if(process.argv.includes('--recon-only')){
+ if(process.argv.includes('--management-only')){
+  node('apps/web/scripts/p3-management.mjs');console.log('ALL TARGETED MANAGEMENT CHECKS PASSED');
+ }else if(process.argv.includes('--recon-only')){
   node('apps/web/scripts/p3-reconciliation.mjs');console.log('ALL TARGETED RECONCILIATION CHECKS PASSED');
  }else if(process.argv.includes('--admin-only')){
   node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');
@@ -63,7 +65,7 @@ try{
  node('apps/api/scripts/p0-refund.mjs');suite('apps/api/scripts/p1-tracking.mjs');suite('apps/api/scripts/p1-sse.mjs');
  docker('stop','redis');env.P1_SSE_MODE='redis-down';node('apps/api/scripts/p1-sse.mjs');docker('start','redis');env.P1_SSE_MODE='normal';await ready(base+'/readyz');flush();
  suite('scripts/contract.mjs');
- console.log('=== E2E ===');suite('apps/web/scripts/p1-storefront.mjs');suite('apps/web/scripts/p2-otp.mjs');node('apps/web/scripts/p2-seo.mjs');node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');node('apps/web/scripts/p3-reconciliation.mjs');
+ console.log('=== E2E ===');suite('apps/web/scripts/p1-storefront.mjs');suite('apps/web/scripts/p2-otp.mjs');node('apps/web/scripts/p2-seo.mjs');node('apps/api/scripts/p3-admin.mjs');node('apps/web/scripts/p3-admin-browser.mjs');docker('stop','worker');node('apps/web/scripts/p3-admin-actions.mjs');docker('start','worker');node('apps/web/scripts/p3-reconciliation.mjs');node('apps/web/scripts/p3-management.mjs');
  console.log('=== BUILD IMAGE ===');docker('build');docker('images');
  console.log('ALL CI CHECKS PASSED');
  }

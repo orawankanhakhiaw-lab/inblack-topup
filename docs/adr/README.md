@@ -19,3 +19,5 @@ Sequence gap 003 is historical; no record backdated. ADR 004 description of expi
 
 
 - [ADR 012 — Settlement reconciliation / ตรวจสอบยอดเงิน](012-settlement-reconciliation.md)
+
+- [ADR 013 — Versioned management / จัดการด้วย version](013-versioned-management.md)

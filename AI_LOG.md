@@ -115,3 +115,7 @@
 ## 2026-12-11 — P3.2 Reconciliation
 AI assisted implementation, tests, API specification and bilingual documentation. Actual local PostgreSQL and Chromium passed; Windows Compose and full provider contract remain pending.
 AI ช่วยเขียนระบบตรวจยอด ทดสอบและอธิบายสองภาษา ผลทดสอบฐานข้อมูลและ browser ใน workspace ผ่าน ยังรอผล Docker Compose และ contract ทั้งระบบบน Windows.
+
+## 2026-12-11 — P3.3 Superadmin management
+AI implemented the versioned management endpoints, audit and UI and tested actual PostgreSQL/Chromium. Conservative reservation policy remains fixed for existing records. Windows verification pending.
+AI ช่วยสร้าง API, UI และ audit พร้อมทดสอบ DB/browser จริง เลือกไม่เปลี่ยนรูปแบบการจองเดิมเพื่อป้องกันยอดผิด ยังรอ Windows.

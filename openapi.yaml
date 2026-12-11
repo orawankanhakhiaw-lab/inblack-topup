@@ -1755,6 +1755,123 @@ paths:
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
+  /api/v1/admin/management:
+    get:
+      operationId: managementList
+      summary: List management resources and audit / อ่านสินค้า ส่วนลด ผู้ดูแล และประวัติ
+      security:
+      - BearerToken: []
+      responses:
+        '200':
+          description: Management data without credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [products, vouchers, admins, audit]
+                properties:
+                  products: {type: array, items: {$ref: '#/components/schemas/ManagedProduct'}}
+                  vouchers: {type: array, items: {$ref: '#/components/schemas/ManagedVoucher'}}
+                  admins: {type: array, items: {$ref: '#/components/schemas/ManagedAdmin'}}
+                  audit:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, actor_id, resource, target, reason, before_data, after_data, created_at]
+                      properties:
+                        id: {type: string}
+                        actor_id: {type: string, format: uuid}
+                        resource: {type: string}
+                        target: {type: string}
+                        reason: {type: string}
+                        before_data: {type: object, nullable: true}
+                        after_data: {type: object}
+                        created_at: {type: string, format: date-time}
+        '401':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '403':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '500':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+  /api/v1/admin/management/{resource}:
+    post:
+      operationId: manageResource
+      summary: Create or versioned update / สร้างหรือแก้ไขโดยตรวจ version
+      security:
+      - BearerToken: []
+      parameters:
+      - in: path
+        name: resource
+        required: true
+        schema: {type: string, enum: [products, vouchers, admins]}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target, version, reason, values]
+              additionalProperties: false
+              properties:
+                target: {type: string, description: SKU/code or admin email for create and UUID for update}
+                version: {type: integer, minimum: 0, description: Zero creates; current version required for updates}
+                reason: {type: string, minLength: 1, maxLength: 500}
+                values:
+                  type: object
+                  description: Resource-specific fields; see docs/P3-management-test.md. Stock edits use signed stock_delta. Existing reservation policy is immutable.
+      responses:
+        '200':
+          description: Created or updated resource
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item]
+                properties:
+                  item:
+                    oneOf:
+                    - $ref: '#/components/schemas/ManagedProduct'
+                    - $ref: '#/components/schemas/ManagedVoucher'
+                    - $ref: '#/components/schemas/ManagedAdmin'
+        '400':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '401':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '403':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '404':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '409':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '500':
+          description: Request failed / คำขอไม่สำเร็จ
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
 components:
   securitySchemes:
     BearerToken:
@@ -1774,6 +1891,46 @@ components:
       in: header
       name: X-Mock-Secret
   schemas:
+    ManagedProduct:
+      type: object
+      additionalProperties: false
+      required: [sku, slug, name, price_satang, stock, per_email_limit, per_order_limit, active, config_version]
+      properties:
+        sku: {type: string}
+        slug: {type: string}
+        name: {type: string}
+        price_satang: {type: integer}
+        stock: {type: integer, nullable: true}
+        per_email_limit: {type: integer, nullable: true}
+        per_order_limit: {type: integer, nullable: true}
+        active: {type: boolean}
+        config_version: {type: integer}
+    ManagedVoucher:
+      type: object
+      additionalProperties: false
+      required: [code, kind, percent, cap_satang, amount_satang, min_subtotal_satang, max_uses, used_count, per_email_limit, active, config_version]
+      properties:
+        code: {type: string}
+        kind: {type: string, enum: [percent, fixed]}
+        percent: {type: integer, nullable: true}
+        cap_satang: {type: integer, nullable: true}
+        amount_satang: {type: integer, nullable: true}
+        min_subtotal_satang: {type: integer}
+        max_uses: {type: integer, nullable: true}
+        used_count: {type: integer}
+        per_email_limit: {type: integer, nullable: true}
+        active: {type: boolean}
+        config_version: {type: integer}
+    ManagedAdmin:
+      type: object
+      additionalProperties: false
+      required: [id, email, role, active, config_version]
+      properties:
+        id: {type: string, format: uuid}
+        email: {type: string}
+        role: {type: string, enum: [viewer, support, finance, superadmin]}
+        active: {type: boolean}
+        config_version: {type: integer}
     ReconciliationAmounts:
       type: object
       required: [paid_satang, refunded_satang]

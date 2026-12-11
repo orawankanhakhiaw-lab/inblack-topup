@@ -6,11 +6,16 @@ const hash=(token:string)=>createHash('sha256').update(token).digest('hex');
 export async function login(db:Pool,email:string,password:string){
  // bcrypt has a 72-byte input boundary. Do not silently accept a truncated password.
  if(Buffer.byteLength(password)>72)throw new HttpError(401,'INVALID_CREDENTIALS','invalid credentials');
- const a=(await db.query<Admin>("SELECT id,role FROM admin_users WHERE email=$1 AND active AND password_hash=crypt($2,password_hash)",[email.toLowerCase(),password])).rows[0];
- if(!a)throw new HttpError(401,'INVALID_CREDENTIALS','invalid credentials');
- const token=randomBytes(32).toString('hex');
- await db.query('INSERT INTO admin_sessions(token_hash,admin_id) VALUES($1,$2)',[hash(token),a.id]);
- return {access_token:token,token_type:'Bearer',expires_in:28800,role:a.role};
+ const c=await db.connect();
+ try{
+  await c.query('BEGIN');
+  const a=(await c.query<Admin>("SELECT id,role FROM admin_users WHERE email=$1 AND active AND password_hash=crypt($2,password_hash) FOR SHARE",[email.toLowerCase(),password])).rows[0];
+  if(!a)throw new HttpError(401,'INVALID_CREDENTIALS','invalid credentials');
+  const token=randomBytes(32).toString('hex');
+  await c.query('INSERT INTO admin_sessions(token_hash,admin_id) VALUES($1,$2)',[hash(token),a.id]);
+  await c.query('COMMIT');
+  return {access_token:token,token_type:'Bearer',expires_in:28800,role:a.role};
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }
 export async function requireAdmin(db:Pool,header:unknown):Promise<Admin>{
  if(typeof header!=='string'||!/^Bearer [a-f0-9]{64}$/.test(header))throw new HttpError(401,'UNAUTHORIZED','valid admin session required');
