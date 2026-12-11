@@ -151,3 +151,6 @@ Limitation / ข้อจำกัด: Docker unavailable in authoring workspace
 
 ## P4.5 — 2026-12-11
 Added transactional receipt outbox and focused product fetch; retained nonce SSR and UI. Local checks/build passed; no real Docker or Lighthouse result claimed. / เพิ่มงานใบเสร็จแบบ durable และลดการดึงข้อมูล คง CSP เดิม ไม่อ้างผล Docker ที่ยังไม่ได้รัน
+
+## P4.6 — 2026-12-11 / เตรียมส่งงาน
+AI reviewed exact baseline d21ee5a, actual runner/workflow and developer-supplied Windows tail. Corrected stale receipt/Lighthouse/full regression status; distinguished successful local runner from hosted Actions, and Figma from required Claude Design provenance. Documentation-only patch; no new live tests or remote publication claimed. / AI ตรวจโค้ดจริงและ Log ล่าสุด แก้สถานะเอกสารตามหลักฐาน ไม่เปลี่ยนระบบหรือ UI ไม่อ้างผล CI ล่าสุดที่ยังไม่ได้ตรวจ ผู้พัฒนาต้องตรวจสิทธิ์และส่งงานเอง

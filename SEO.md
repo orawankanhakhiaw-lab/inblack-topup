@@ -44,4 +44,4 @@ Resolve nonce vs static public-page caching with a deliberately designed alterna
 See [P3.4 before/after audit / รายงานก่อน–หลัง](docs/P3-a11y-test.md). Results are lab samples, not field metrics or certification.
 
 ## P4.5 / การปรับ SEO
-Product metadata/body share a request-local detail fetch; OG fetches only the requested slug. SSR/no-store retained for nonce CSP; full-page SSG/ISR remains an explicit gap. No new Lighthouse score yet. / ลดข้อมูลที่ดึงเฉพาะสินค้าที่ต้องการ แต่ยังไม่ทำ SSG/ISR และยังไม่ยืนยันคะแนนใหม่ ดู [P4.5](docs/P4-remaining-test.md).
+Product metadata/body share a request-local detail fetch; OG fetches only the requested slug. SSR/no-store retained for nonce CSP; full-page SSG/ISR remains an explicit gap. Windows P4.5 product scores 90/100/96/100, home 88/100/96/100; measured once, not guaranteed. / ลดข้อมูลที่ดึงเฉพาะสินค้าที่ต้องการ แต่ยังไม่ทำ SSG/ISR และคะแนนหน้าสินค้า 90/100/96/100 ผ่านในการทดสอบล่าสุด ดู [P4.5](docs/P4-remaining-test.md).

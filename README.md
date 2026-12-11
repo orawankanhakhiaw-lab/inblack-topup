@@ -1,8 +1,14 @@
-﻿# InBlack Top-Up Platform
+# InBlack Top-Up Platform
 
 Full Stack Developer internship assignment · ระบบเติมเกมจำลองที่เน้นความถูกต้องของธุรกรรมและการกู้คืนเมื่อระบบล้มเหลว
 
-**ขอบเขต ณ P3.5 (11 ธ.ค. 2026):** P0–P2 และ P3.1–P3.4 ผ่านการทดสอบรายส่วนบน Windows แล้ว; P3.5 full regression บน Windows ผ่านแล้ว; GitHub Actions #8 บน 3a71ae2 ผ่านแล้วตามภาพที่ผู้พัฒนาส่ง (5m 04s); commit ใหม่ต้องตรวจใหม่. / Windows full regression passed; GitHub Actions #8 passed on 3a71ae2 per developer screenshot; later commits require verification. ระบบ development demo เท่านั้น ไม่รับเงินจริง ไม่เปิดต่อ Internet.
+**Final release candidate / ฉบับเตรียมส่ง — 11 ธันวาคม 2569 (2026):** tested code baseline `d21ee5a`. Windows full regression finished with `ALL CI CHECKS PASSED`, six built image tags verified and isolated cleanup 13/13. Product mobile Lighthouse 90/100/96/100. GitHub Actions for this baseline and the final documentation commit are not independently verified; verify the exact SHA after push. Local demo only, no real payments or public deployment.
+
+ระบบจำลองเติมเกมครบเส้นทางหลัก ตั้งแต่เลือกสินค้า จ่ายเงินจำลอง ส่งใบเสร็จ เติมเกม ติดตามออเดอร์ จนถึงคืนเงินและตรวจยอดหลังบ้าน ผลทดสอบรวมบน Windows ผ่านแล้ว; ยังมีข้อจำกัด SSG/ISR และงานออกแบบแยก ไม่อ้างว่าครบทุกข้อหรือพร้อมใช้งานจริง.
+
+**Figma / งานออกแบบแยก:** [Prototype 1](https://www.figma.com/proto/0yPKXrOpXoW0VYX6BA2iC5/EP01?node-id=27-2&t=N4p2DJ2TgM2IbvO9-1) · [Prototype 2](https://www.figma.com/proto/0yPKXrOpXoW0VYX6BA2iC5/EP01?node-id=27-774&t=N4p2DJ2TgM2IbvO9-1) (reviewer access pending).
+
+**Start here / เริ่มอ่าน:** [Submission summary](docs/SUBMISSION.md) · [Demo guide](docs/DEMO.md) · [Final checklist](docs/FINAL-CHECKLIST.md) · [Release notes](docs/RELEASE-NOTES.md) · [Test evidence](docs/P4-final-evidence.md) · [Design status](design/README.md).
 
 ## Quick start
 ต้องมี Git, Docker Desktop/Compose v2; Node.js 22+ และ npm สำหรับรัน tests บน host (ทดสอบบน Windows/Node 24 ด้วย; Node 22.19+ สำหรับ Lighthouse)
@@ -58,7 +64,7 @@ Admin UI: [http://localhost:8080/admin](http://localhost:8080/admin). Login: POS
 Customer: เปิด [My Orders](http://localhost:8080/my-orders), ขอ OTP แล้วอ่านอีเมลที่ [Mailpit](http://localhost:8025). รหัส 6 หลัก อายุ 5 นาที, ผิด 5 ครั้งล็อก 15 นาที; session cookie อายุ 24 ชั่วโมง, logout ลบ session ใน DB. ใช้ localhost ตาม CUSTOMER_ORIGIN (HTTP loopback demo เท่านั้น).
 
 ## Test-only reset / ล้างข้อมูลทดสอบ
-POST /api/v1/_test/reset is registered only for APP_ENV=test; development returns 404. It deletes test data and restores the original seed, including products/vouchers/admins and mock provider records. Browser requests denied; shared advisory gate protects active mutations. Use only an isolated disposable project with dedicated PostgreSQL and Redis. Never switch the main stack to test mode to reset it. Details and pending live verification: [P4.2](docs/P4-reset-test.md).
+POST /api/v1/_test/reset is registered only for APP_ENV=test; development returns 404. It deletes test data and restores the original seed, including products/vouchers/admins and mock provider records. Browser requests denied; shared advisory gate protects active mutations. Use only an isolated disposable project with dedicated PostgreSQL and Redis. Never switch the main stack to test mode to reset it. Windows targeted verified; details: [P4.2](docs/P4-reset-test.md).
 
 ## Automated tests (one command)
 
@@ -124,17 +130,17 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 | Guest track, masking, rate limit, SSE/replay | Implemented + tested |
 | Customer storefront + mock payment + tracking UI | Implemented + tested |
 | Security headers/log allowlist/loopback-only | Implemented + tested |
-| README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Maintained through P3.5; OpenAPI 3.1.0 |
+| README/architecture/ADR/OpenAPI/runbook/SEO/AI log | Maintained through P4.6; OpenAPI 3.1.0 |
 | OTP + My Orders / customer cookie sessions | Implemented + tested on Windows with actual Mailpit |
 | Admin UI/list/filter/audit read/manual reconciliation | Implemented admin list/filter/detail/dashboard/audit/safe retry and refund UI; Windows p95 37.02 ms verified; superadmin management implemented and tested on Windows |
-| Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full contract pending |
+| Reconciliation report | Implemented CSV report, finance/superadmin and audit; tested on Windows; full regression passed |
 | Prometheus /metrics | Implemented + tested on Windows with both API replicas |
-| Contract tests / GitHub Actions | P3.5 full npm test passed on Windows; GitHub Actions #8 passed on 3a71ae2 (owner screenshot); recheck final SHA |
+| Contract tests / GitHub Actions | P4.6 full npm test passed on Windows; Actions #8 historical only; latest SHA pending |
 | Jaeger / distributed tracing | Not implemented |
 | TH/EN, SSG/ISR, hreflang, JSON-LD/OG, sitemap/robots | TH/EN + hreflang + JSON-LD/OG + sitemap/robots implemented; SSR retained (full-page SSG/ISR pending); tested on Windows |
-| Lighthouse and automated accessibility | Local before/after measured; Windows 16 axe/320px samples passed; Lighthouse 76/87 performance, 100 accessibility/SEO |
+| Lighthouse and automated accessibility | Local before/after measured; Windows 16 axe/320px samples passed; Lighthouse P4.5 home 88, product 90 performance; 100 accessibility/SEO; 96 best practices |
 | Full WCAG certification, native mobile, public deploy | Not implemented |
-| design/ Claude Design export (HTML/PDF) | Pending developer's own export; no Claude Design artifact claimed |
+| design/ Claude Design export (HTML/PDF) | Figma prototype links supplied; Claude Design export not supplied; see [design](design/README.md) |
 
 ## เอกสาร / Documentation
 - [P4.1 requirements audit / ตรวจโจทย์ต้นฉบับ](docs/P4-requirements-audit.md)
@@ -152,4 +158,6 @@ API baseline 100 unit tests ผ่านฝั่งผู้ช่วย; P1.4 
 See [P4.3 test instructions](docs/P4-reliability-test.md). Targeted suite: `node scripts/test-all.mjs --reliability-only`. Windows targeted passed (9739067); current final CI pending. / ผ่าน Windows แล้ว รอตรวจ CI ของ commit สุดท้าย
 
 ### P4.5 — Receipt and SEO / ใบเสร็จและ SEO
-Durable bilingual receipt job and single-product SSR fetch implemented. Unit/lint/type/spec and web build passed; real Mailpit and new Lighthouse pending. Full-page SSG/ISR remains open to preserve nonce CSP. See [P4.5](docs/P4-remaining-test.md). / เพิ่มระบบใบเสร็จและลดข้อมูลที่ดึง ไม่รื้อ UI; รอทดสอบ Docker จริง
+Durable bilingual receipt job and single-product SSR fetch implemented. Unit/lint/type/spec and web build passed; Windows targeted and full runner passed; product Lighthouse 90/100/96/100. Full-page SSG/ISR remains open to preserve nonce CSP. See [P4.5](docs/P4-remaining-test.md). / เพิ่มระบบใบเสร็จและลดข้อมูลที่ดึง ไม่รื้อ UI; ผ่านชุดทดสอบ Windows แล้ว
+
+- Receipt / ใบเสร็จ: unique transactional receipt job, frozen prices and inclusive VAT; SMTP retry, not exactly-once mailbox delivery. See [P4.5](docs/P4-remaining-test.md).

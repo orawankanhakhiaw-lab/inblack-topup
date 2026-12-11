@@ -47,3 +47,6 @@ node scripts/test-all.mjs --remaining-only
 ```
 Expected output includes ALL RECEIPT CHECKS PASSED, ALL SEO AND LOCALIZATION CHECKS PASSED, ALL RELIABILITY CHECKS PASSED, Lighthouse scores and ALL TARGETED REMAINING CHECKS PASSED. The last line is not a performance-threshold guarantee. Check product scores separately; if below target, record actual score and keep gap open.
 Run full `npm test` before final release and verify GitHub Actions for final SHA only after push.
+
+## Windows verification / ผล Windows — 2026-12-11
+See [final evidence](P4-final-evidence.md). Targeted and full runner completed successfully; the receipt and SEO scripts are required steps in both. Product 90/100/96/100 meets the four targets for this sample. Full-page SSG/ISR remains unresolved. / ผ่านชุดทดสอบจริงตาม Log ผู้พัฒนา คะแนนหน้าสินค้าถึงเป้าหมาย แต่ยังไม่ทำ SSG/ISR เต็มหน้า

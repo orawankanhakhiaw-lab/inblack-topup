@@ -68,3 +68,6 @@ P4.2 Windows targeted reset passed, commit 1f57ff6. Added explicit worker kill/r
 
 ## P4.5 update / ความคืบหน้า
 P4.3 Windows passed at 9739067 (137, 8345ms, one attempt); receipt implemented, pending Mailpit. Full-page SSG/ISR and new product performance remain open; Figma separate and original deliverable compliance not yet verified. / ดู [P4.5](P4-remaining-test.md).
+
+## P4.6 final update / ผลล่าสุดแทนสถานะในตารางเดิม
+The above audit is historical. For the current requirement-by-requirement status see [final checklist](FINAL-CHECKLIST.md) and [evidence](P4-final-evidence.md). Reset, crash recovery, stored XSS, correlation, receipt and full Windows regression are now evidenced by successful runner completion. Product Lighthouse meets target in one Windows sample. Full-page SSG/ISR, genuine Claude Design HTML/PDF, manual accessibility coverage and exact-SHA hosted CI remain open; optional bonuses deferred. / ตารางเดิมเป็นประวัติ ให้ยึดรายการตรวจล่าสุด ไม่อ้างว่าครบทุกข้อ
